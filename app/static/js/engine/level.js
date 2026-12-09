@@ -5,7 +5,7 @@
 //   1/2 crew to rescue    3-6 later crew (crew-02 .. crew-05)
 //   U V Y Z C  chapter 2-6 terminals (see TERMINAL_SYSTEMS)
 //   J L M O    chapter 2-5 doors      X  evacuation door   S  shuttle
-// Chapters 0-1 keep the original first 63 columns; rooms 2-6 extend east.
+// Chapters 0-1 occupy the original west rooms; rooms 2-6 extend east.
 
 import { TILE } from "./physics.js";
 
@@ -21,7 +21,7 @@ export const STATION_MAP = [
   "#                w    #                       ##  #            #              #              #              #              #       ###    #      #",
   "#               ###   D                           E                    ###    J              L              M              O              X      #",
   "#      ##             D                           E                           J              L      ##      M              O              X      #",
-  "# P K  ##   ^^^       D K 1   T  ^  a   b   c     E  K   2       K       U    J K 3  ^^  V   L K 4  ##  Y   M K 5  ^^  Z   O K 6      C   X  S   #",
+  "# P K  ##    ^        D K 1   T  ^  a   b   c     E  K   2       K       U    J K 3  ^^  V   L K 4  ##  Y   M K 5  ^^  Z   O K 6      C   X  S   #",
   "##################################################################################################################################################",
   "##################################################################################################################################################",
 ];

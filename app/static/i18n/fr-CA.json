@@ -60,14 +60,14 @@
 
   "mission.0.title": "Tutoriel · Sas",
   "mission.0.story": "Vous vous amarrez à Aurora-7. L'équipage est coincé derrière des portes scellées. Apprenez à vous déplacer, puis ouvrez le sas et rejoignez Inès.",
-  "mission.0.objective": "Sautez par-dessus la marche, évitez le plancher électrifié, actionnez l'interrupteur sur la plateforme, puis rejoignez Inès.",
+  "mission.0.objective": "Sautez par-dessus la marche et l’unique tuile d’étincelles, actionnez l’interrupteur sur la plateforme, puis rejoignez Inès.",
   "mission.0.features": ["Ouvrir le projet dans VS Code ou l'application GitHub Copilot", "Copilot Chat : poser des questions sur le code", "Découvrir les commandes avec /"],
   "mission.0.files": ["README.fr-CA.md", "app/static/js/engine/physics.js"],
   "mission.0.prompts": ["Explique la structure de ce jeu. Quels fichiers dessinent le jeu et lesquels sont en Python?", "/explain comment stepBody gère le saut et le temps de grâce", "Que fait le pont dans app/bridge.py?"],
-  "mission.0.hints": ["Maintenez la touche de saut pour sauter plus haut.", "Toucher les étincelles vous ramène seulement au dernier point de contrôle."],
+  "mission.0.hints": ["Maintenez la touche de saut pour sauter plus haut.", "Sautez par-dessus l’unique tuile d’étincelles; la toucher vous renvoie au point de contrôle."],
   "mission.0.expected": "La porte du sas s'ouvre et Inès est secourue.",
   "mission.0.check": "Aucune vérification de code pour le tutoriel.",
-  "mission.0.solution": "Jouez, tout simplement : il n'y a rien à réparer pour l'instant.",
+  "mission.0.solution": "Passez sous la plateforme. Du côté droit, maintenez la barre d’espace et la flèche gauche pour monter dessus. Appuyez sur E près de l’interrupteur, puis traversez le sas et rejoignez Inès pour passer au chapitre 1.",
 
   "mission.1.title": "Chapitre 1 · Diagnostic du réacteur",
   "mission.1.story": "La porte d'alimentation est scellée. Trois interrupteurs du réacteur peuvent rediriger le courant, mais le module de diagnostic est bogué et ne sait pas lequel utiliser.",
