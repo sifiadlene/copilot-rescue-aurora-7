@@ -16,6 +16,8 @@ the starter and reference directories never mix.
 
 from __future__ import annotations
 
+import importlib
+import importlib.abc
 import importlib.machinery
 import re
 import sys
@@ -54,11 +56,14 @@ def load(systems_dir: str | Path, main: str, files: Iterable[str] = ()) -> types
     package = types.ModuleType(package_name)
     package.__path__ = []  # a package, but nothing is importable from disk
     package.__spec__ = importlib.machinery.ModuleSpec(package_name, None, is_package=True)
+    _ensure_finder()
+    _DECLARED[package_name] = {Path(name).stem: directory / name for name in names}
     sys.modules[package_name] = package
     try:
-        # Companions first, so the main module can import them.
+        # Companions first; any declaration order works because a relative
+        # import of a declared companion loads it on demand.
         for name in names[1:] + names[:1]:
-            _execute(package_name, directory / name)
+            importlib.import_module(f"{package_name}.{Path(name).stem}")
     except BaseException:
         release(package_name)
         raise
@@ -77,18 +82,40 @@ def loaded(systems_dir: str | Path, main: str, files: Iterable[str] = ()) -> Ite
 
 def release(package_name: str) -> None:
     """Forget every module of one evaluation namespace."""
+    _DECLARED.pop(package_name, None)
     prefix = f"{package_name}."
-    for key in [k for k in sys.modules if k == package_name or k.startswith(prefix)]:
+    # list() snapshots the keys atomically; other threads may import meanwhile.
+    for key in [k for k in list(sys.modules) if k == package_name or k.startswith(prefix)]:
         sys.modules.pop(key, None)
 
 
-def _execute(package_name: str, path: Path) -> None:
-    qualname = f"{package_name}.{path.stem}"
-    source = path.read_text(encoding="utf-8-sig")
-    code = compile(source, str(path), "exec", dont_inherit=True)
-    module = types.ModuleType(qualname)
-    module.__file__ = str(path)
-    module.__package__ = package_name
-    module.__spec__ = importlib.machinery.ModuleSpec(qualname, None, origin=str(path))
-    sys.modules[qualname] = module
-    exec(code, module.__dict__)
+# package name -> {module stem -> declared file}
+_DECLARED: dict[str, dict[str, Path]] = {}
+
+
+class _DeclaredFiles(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    """Find only files declared for a live ``_lab_eval_`` namespace."""
+
+    def find_spec(self, fullname, path=None, target=None):
+        package_name, _, stem = fullname.rpartition(".")
+        file = _DECLARED.get(package_name, {}).get(stem)
+        if file is None:
+            return None
+        return importlib.machinery.ModuleSpec(fullname, self, origin=str(file))
+
+    def create_module(self, spec):
+        return None
+
+    def exec_module(self, module):
+        path = Path(module.__spec__.origin)
+        module.__file__ = str(path)
+        source = path.read_text(encoding="utf-8-sig")
+        exec(compile(source, str(path), "exec", dont_inherit=True), module.__dict__)
+
+
+_FINDER = _DeclaredFiles()
+
+
+def _ensure_finder() -> None:
+    if _FINDER not in sys.meta_path:
+        sys.meta_path.insert(0, _FINDER)

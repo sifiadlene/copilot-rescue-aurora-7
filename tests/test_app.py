@@ -174,6 +174,16 @@ def test_loader_rejects_undeclared_unsafe_and_missing_files(tmp_path):
     assert not leaked_from(tmp_path)
 
 
+@pytest.mark.parametrize("order", [["a.py", "b.py"], ["b.py", "a.py"]])
+def test_companions_may_import_each_other_in_any_declared_order(tmp_path, order):
+    (tmp_path / "main.py").write_text("from .a import f\n", encoding="utf-8")
+    (tmp_path / "a.py").write_text("from .b import g\n\ndef f():\n    return g() + 1\n", encoding="utf-8")
+    (tmp_path / "b.py").write_text("def g():\n    return 1\n", encoding="utf-8")
+    with loader.loaded(tmp_path, "main.py", order) as module:
+        assert module.f() == 2
+    assert not leaked_from(tmp_path)
+
+
 @pytest.mark.parametrize(
     "body",
     [
