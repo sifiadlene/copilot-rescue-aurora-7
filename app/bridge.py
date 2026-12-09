@@ -121,6 +121,17 @@ SYSTEMS: dict[str, System] = {
             lambda e: {"fuel": e["fuel"], "achieved": e["achieved"]},
         ),
     ),
+    "navigation_archive": System(
+        name="navigation_archive",
+        module="navigation_archive.py",
+        function="find_route",
+        scenario=_fixture_scenario("navigation.json", "edges", "start", "destination"),
+        check=_fixture_check(
+            "navigation.json",
+            "find_route()",
+            lambda e: {"route": " -> ".join(e["path"]), "cost": e["cost"]},
+        ),
+    ),
 }
 
 

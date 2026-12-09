@@ -80,6 +80,16 @@
   "mission.3.expected": "Les commandes des propulseurs passent EN LIGNE : cible 21 atteinte avec 15 unités de carburant. La porte des propulseurs s’ouvre.",
   "mission.3.check": "python -m pytest missions/03-thruster-controls",
   "mission.3.solution": "Comparez avec solutions/thruster_controls.py, ou demandez à votre animateur d’exécuter : python -m lab skip-to 4",
+  "mission.4.title": "Chapitre 4 · Archives de navigation",
+  "mission.4.story": "La navigation continue de diriger les équipages vers des corridors scellés. Les journaux d’archives expliquent quels corridors sont fermés, mais le planificateur ne compte que les corridors et ignore le coût et la sécurité.",
+  "mission.4.objective": "Ajoutez les archives au contexte de Copilot (serveur MCP GitHub ou référence à un fichier local), réparez le planificateur d’itinéraires, puis vérifiez les constats de la revue de Copilot à l’aide des tests pour que la navigation passe EN LIGNE.",
+  "mission.4.features": ["Contexte supplémentaire du serveur MCP GitHub (outils en lecture seule)", "Contexte de fichier local comme solution équivalente", "Revue de code Copilot, vérifiée à l’aide du contrat et des tests"],
+  "mission.4.files": ["station/systems/navigation_archive.py", "fixtures/navigation.json", "missions/04-navigation-archive/tests/test_navigation_archive.py"],
+  "mission.4.prompts": ["Avec le serveur MCP GitHub, lis fixtures/navigation.json dans ma bifurcation et résume les journaux d’archives.", "#file:fixtures/navigation.json Résume quels corridors sont scellés et pourquoi.", "Corrige find_route dans navigation_archive.py pour que python -m pytest missions/04-navigation-archive réussisse. Ne modifie ni les tests ni les données de référence.", "Révise mes changements à navigation_archive.py selon le contrat de sa docstring."],
+  "mission.4.hints": ["Le moins de corridors n’est pas le moins cher : utilisez l’algorithme de Dijkstra avec une file de priorité (heapq).", "Mettez (coût, chemin) dans la file : à coût égal, les listes de salles se comparent, ce qui donne le départage gratuitement.", "Ignorez une salle déjà réglée pour que les cycles ne bouclent pas sans fin."],
+  "mission.4.expected": "La navigation passe EN LIGNE : hangar -> galley -> bridge, coût 6. La porte de navigation s’ouvre.",
+  "mission.4.check": "python -m pytest missions/04-navigation-archive",
+  "mission.4.solution": "Comparez avec solutions/navigation_archive.py, ou demandez à votre animateur d’exécuter : python -m lab skip-to 5",
 
   "mission.done.title": "Secteur dégagé",
   "mission.done.story": "Inès et Malik sont en sécurité. Prochains chapitres : Contrôle d'amarrage, Commandes des propulseurs, Archives de navigation, Coordination du sauvetage, Console d'évacuation."

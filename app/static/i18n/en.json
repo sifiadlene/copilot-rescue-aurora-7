@@ -80,6 +80,16 @@
   "mission.3.expected": "Thruster controls turn ONLINE: target 21 reached with 15 fuel. The thruster door opens.",
   "mission.3.check": "python -m pytest missions/03-thruster-controls",
   "mission.3.solution": "Compare with solutions/thruster_controls.py, or ask your facilitator to run: python -m lab skip-to 4",
+  "mission.4.title": "Chapter 4 · Navigation archive",
+  "mission.4.story": "Navigation keeps steering crews through sealed corridors. The archive logs explain which corridors are closed, but the route planner only counts corridors and ignores both cost and safety.",
+  "mission.4.objective": "Bring the archive into Copilot's context (GitHub MCP server or a local file reference), repair the route planner, then check Copilot's review findings against the tests so navigation comes ONLINE.",
+  "mission.4.features": ["Extra context from the GitHub MCP server (read-only tools)", "Local file context as an equivalent alternative", "Copilot code review, checked against the contract and tests"],
+  "mission.4.files": ["station/systems/navigation_archive.py", "fixtures/navigation.json", "missions/04-navigation-archive/tests/test_navigation_archive.py"],
+  "mission.4.prompts": ["Using the GitHub MCP server, read fixtures/navigation.json from my fork and summarize the archive logs.", "#file:fixtures/navigation.json Summarize which corridors are sealed and why.", "Fix find_route in navigation_archive.py so python -m pytest missions/04-navigation-archive passes. Do not edit tests or fixtures.", "Review my changes to navigation_archive.py against its docstring contract."],
+  "mission.4.hints": ["Fewest corridors is not cheapest: use Dijkstra's algorithm with a priority queue (heapq).", "Put (cost, path) in the queue: equal costs then compare the room lists, which gives the tie-break for free.", "Skip a room once it has been settled so cycles cannot loop forever."],
+  "mission.4.expected": "Navigation turns ONLINE: hangar -> galley -> bridge, cost 6. The navigation door opens.",
+  "mission.4.check": "python -m pytest missions/04-navigation-archive",
+  "mission.4.solution": "Compare with solutions/navigation_archive.py, or ask your facilitator to run: python -m lab skip-to 5",
 
   "mission.done.title": "Sector clear",
   "mission.done.story": "Inès and Malik are safe. Next chapters: Docking control, Thruster controls, Navigation archive, Rescue coordination, Evacuation console."
