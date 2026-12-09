@@ -41,10 +41,20 @@
       "crew": "crew-03",
       "completion": "rescue",
       "test": "missions/03-thruster-controls"
+    },
+    {
+      "id": 4,
+      "slug": "04-navigation-archive",
+      "kind": "core",
+      "system": "navigation_archive",
+      "files": ["navigation_archive.py"],
+      "doors": ["navigation-door"],
+      "crew": "crew-04",
+      "completion": "rescue",
+      "test": "missions/04-navigation-archive"
     }
   ],
   "comingNext": [
-    "04-navigation-archive",
     "05-rescue-coordination",
     "06-evacuation-console"
   ]

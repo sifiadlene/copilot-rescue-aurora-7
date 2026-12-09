@@ -1,0 +1,32 @@
+{
+  "description": "Navigation scenario: route from hangar to bridge. The direct corridor is cheaper but sealed; two open routes tie at cost 6 and the lexicographically smaller room list wins. A reactor/vault loop and an observatory that nothing reaches are dead ends.",
+  "archive": [
+    "Log 0412: hull breach near the bridge. Corridor hangar -> bridge sealed; do not reopen until inspected.",
+    "Log 0415: galley and lab corridors both inspected and safe. Either route reaches the bridge in 6 units.",
+    "Log 0416: the old galley service tunnel (cost 5) still works but is slower than the main corridor.",
+    "Log 0420: reactor and vault form a closed maintenance loop with no exit toward the bridge.",
+    "Log 0421: the observatory has a corridor to the bridge, but no corridor leads into the observatory."
+  ],
+  "start": "hangar",
+  "destination": "bridge",
+  "edges": [
+    {"source": "hangar", "target": "bridge", "cost": 3, "open": false},
+    {"source": "hangar", "target": "lab", "cost": 2, "open": true},
+    {"source": "hangar", "target": "galley", "cost": 5, "open": true, "note": "service tunnel"},
+    {"source": "hangar", "target": "galley", "cost": 2, "open": true},
+    {"source": "lab", "target": "bridge", "cost": 4, "open": true},
+    {"source": "galley", "target": "bridge", "cost": 4, "open": true},
+    {"source": "lab", "target": "hangar", "cost": 1, "open": true},
+    {"source": "galley", "target": "lab", "cost": 1, "open": true},
+    {"source": "hangar", "target": "medbay", "cost": 1, "open": true},
+    {"source": "medbay", "target": "bridge", "cost": 6, "open": true},
+    {"source": "hangar", "target": "reactor", "cost": 1, "open": true},
+    {"source": "reactor", "target": "vault", "cost": 1, "open": true},
+    {"source": "vault", "target": "reactor", "cost": 1, "open": true},
+    {"source": "observatory", "target": "bridge", "cost": 1, "open": true}
+  ],
+  "expected": {
+    "path": ["hangar", "galley", "bridge"],
+    "cost": 6
+  }
+}
