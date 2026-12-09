@@ -119,6 +119,56 @@ def test_index_and_missions(client):
     assert client.get("/api/missions").get_json()["missions"][1]["system"] == "reactor_triage"
 
 
+MISSION_TEXT_FIELDS = ("title", "story", "objective", "expected", "check", "solution")
+MISSION_LIST_FIELDS = ("features", "files", "prompts", "hints")
+
+
+def _map_ids(source: str, table: str) -> set[str]:
+    import re
+
+    block = re.search(rf"export const {table} = \{{(.*?)\}};", source, re.S)
+    assert block, f"{table} missing from level.js"
+    return set(re.findall(r':\s*"([^"]+)"', block.group(1)))
+
+
+def test_manifest_matches_assets_bridge_locales_and_map():
+    manifest = json.loads((ROOT / "missions" / "manifest.json").read_text(encoding="utf-8"))
+    missions = manifest["missions"]
+    assert [m["id"] for m in missions] == list(range(len(missions)))
+    assert len({m["slug"] for m in missions}) == len(missions)
+
+    systems = [m["system"] for m in missions if m["system"]]
+    assert set(bridge.SYSTEMS) == set(systems)
+    for mission in missions:
+        if not mission["system"]:
+            continue
+        system = bridge.SYSTEMS[mission["system"]]
+        assert mission["files"] == [system.module, *system.files]
+        for name in mission["files"]:
+            assert loader.check_basename(name) == name
+        assert list((ROOT / mission["test"]).rglob("test_*.py")), mission["test"]
+
+    for lang in ("en", "fr-CA"):
+        strings = json.loads((ROOT / "app" / "static" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        for mission in missions:
+            prefix = f"mission.{mission['id']}."
+            for field in MISSION_TEXT_FIELDS:
+                assert isinstance(strings.get(prefix + field), str) and strings[prefix + field], (lang, prefix + field)
+            for field in MISSION_LIST_FIELDS:
+                assert isinstance(strings.get(prefix + field), list) and strings[prefix + field], (lang, prefix + field)
+            for name in mission.get("files") or []:
+                assert f"station/systems/{name}" in strings[prefix + "files"], (lang, name)
+        for key in ("mission.done.title", "mission.done.story"):
+            assert strings.get(key), (lang, key)
+        for system in systems:
+            assert strings.get(f"ui.terminal.{system}"), (lang, system)
+
+    level = (ROOT / "app" / "static" / "js" / "engine" / "level.js").read_text(encoding="utf-8")
+    assert _map_ids(level, "DOOR_IDS") == {door for m in missions for door in m["doors"]}
+    assert _map_ids(level, "CREW_IDS") == {m["crew"] for m in missions if m["crew"]}
+    assert _map_ids(level, "TERMINAL_SYSTEMS") == set(systems)
+
+
 REACTOR_WITH_HELPER = (
     "import json\n"
     "from .reactor_helper import expected\n"

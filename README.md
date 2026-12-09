@@ -10,6 +10,8 @@ Each chapter is a **real coding mission** in Python. Use Copilot to complete it,
 |---|---|
 | Fix `station/systems/reactor_triage.py` with Copilot | Diagnostics come online and name the faulty switch |
 | Pull the right reactor switch | The power door opens and Malik is rescued |
+| Repair chapters 2 to 5 (docking, thrusters, navigation, rescue) | Each room's door opens and another crew member is rescued |
+| Repair the evacuation console (chapter 6) | The shuttle door opens once every system is online and the evacuation is saved |
 
 The game is plain JavaScript on an HTML canvas, and the station server is Flask with SQLite.
 Everything runs locally and needs no account or cloud service other than GitHub Copilot itself.
@@ -69,8 +71,10 @@ If you prefer not to play, follow the [text-only route](docs/en/text-route.md): 
 1. Read the mission panel on the right: the story, the Copilot features, the files to open and prompts to try.
 2. Open the files in your editor and work with Copilot.
 3. Save. The game reloads your Python file on every check, so there's no need to restart the server.
-4. Press **E** at the diagnostics terminal, or click **Check station systems**.
+4. Press **E** at the room's terminal, or click **Check station systems**.
 5. Run the self-check, for example `python -m pytest missions/01-reactor-diagnostics`.
+
+Chapters unlock in order. The final door checks every system again and opens only after the evacuation is saved.
 
 ## Chapters
 
@@ -78,19 +82,19 @@ If you prefer not to play, follow the [text-only route](docs/en/text-route.md): 
 |---|---|---|---|
 | 0 | [Tutorial · Airlock](docs/en/00-tutorial.md) | Chat about a codebase, `/explain`, slash commands | ✅ Available |
 | 1 | [Reactor diagnostics](docs/en/01-reactor-diagnostics.md) | Inline completions, alternatives, `/fix`, `/tests`, out-of-scope questions | ✅ Available |
-| 2 | [Docking control](docs/en/02-docking-control.md) | Agent mode, multi-file edits, custom instructions | 🔜 Coming next |
-| 3 | [Thruster controls](docs/en/03-thruster-controls.md) | Plan mode, prompt files, reviewing changes | 🔜 Coming next |
-| 4 | [Navigation archive](docs/en/04-navigation-archive.md) | MCP servers, Copilot code review | 🔜 Coming next |
-| 5 | [Rescue coordination](docs/en/05-rescue-coordination.md) | Copilot cloud agent from an issue | 🔜 Coming next |
-| 6 | [Evacuation console](docs/en/06-evacuation-console.md) | Copilot CLI | 🔜 Coming next |
+| 2 | [Docking control](docs/en/02-docking-control.md) | Agent mode, multi-file edits, custom instructions | ✅ Available |
+| 3 | [Thruster controls](docs/en/03-thruster-controls.md) | Plan mode, prompt files, reviewing changes | ✅ Available |
+| 4 | [Navigation archive](docs/en/04-navigation-archive.md) | MCP servers, Copilot code review | ✅ Available |
+| 5 | [Rescue coordination](docs/en/05-rescue-coordination.md) | Copilot cloud agent from an issue | ✅ Available |
+| 6 | [Evacuation console](docs/en/06-evacuation-console.md) | Copilot CLI | ✅ Available |
 
 ## For facilitators
 
 See the [facilitator guide](docs/en/facilitator-guide.md). Useful commands:
 
 ```bash
-python -m lab status        # which station systems are online
-python -m lab skip-to 2     # apply reference solutions for earlier chapters (learner files are backed up)
+python -m lab status        # which of the six station systems are online, and why not
+python -m lab skip-to 2     # apply reference solutions for chapters before 2 (0-7; learner files are backed up)
 ```
 
 ## Project layout
