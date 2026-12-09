@@ -60,14 +60,14 @@
 
   "mission.0.title": "Tutorial · Airlock",
   "mission.0.story": "You dock at Aurora-7. The crew are trapped behind sealed doors. Learn to move, then open the airlock and reach Inès.",
-  "mission.0.objective": "Jump over the step, avoid the electrified floor, pull the switch on the platform, then reach Inès.",
+  "mission.0.objective": "Jump over the step and the single spark tile, pull the switch on the platform, then reach Inès.",
   "mission.0.features": ["Open the project in VS Code or the GitHub Copilot app", "Copilot Chat: ask about the codebase", "Discover slash commands with /"],
   "mission.0.files": ["README.md", "app/static/js/engine/physics.js"],
   "mission.0.prompts": ["Explain how this game is structured. Which files draw the game and which files are Python?", "/explain how stepBody handles jumping and coyote time", "What does the bridge in app/bridge.py do?"],
-  "mission.0.hints": ["Hold jump longer to jump higher.", "Touching sparks only sends you back to the last checkpoint."],
+  "mission.0.hints": ["Hold jump longer to jump higher.", "Jump over the single spark tile; touching it sends you back to the last checkpoint."],
   "mission.0.expected": "The airlock door slides open and Inès is rescued.",
   "mission.0.check": "No code check for the tutorial.",
-  "mission.0.solution": "Just play: there is nothing to repair yet.",
+  "mission.0.solution": "Walk under the platform. From its right side, hold Space and Left to jump onto it. Press E near the switch, then walk through the airlock and reach Inès to start Chapter 1.",
 
   "mission.1.title": "Chapter 1 · Reactor diagnostics",
   "mission.1.story": "The power door is sealed. Three reactor switches can reroute power, but the diagnostics module is buggy and cannot say which one.",

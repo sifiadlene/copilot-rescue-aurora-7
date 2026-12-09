@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { TILE, createBody, stepBody, consumeSteps } from "../../app/static/js/engine/physics.js";
+import { TILE, PHYSICS, createBody, stepBody, consumeSteps } from "../../app/static/js/engine/physics.js";
 import { parseLevel, createWorld, STATION_MAP } from "../../app/static/js/engine/level.js";
 import { overlaps } from "../../app/static/js/engine/physics.js";
 import {
@@ -140,18 +140,58 @@ test("station map parses with spawn, doors, switches, crew and terminals", () =>
   assert.ok(level.shuttle);
 });
 
-test("all rows share one width and chapters 0-1 keep their original layout", () => {
+test("all rows share one width and chapters 0-1 keep their original layout except the easier tutorial sparks", () => {
   const width = STATION_MAP[0].length;
   assert.ok(width > ORIGINAL_MAP[0].length, "map extends east");
   for (const [ty, row] of STATION_MAP.entries()) {
     assert.equal(row.length, width);
-    assert.equal(row.slice(0, 63), ORIGINAL_MAP[ty].slice(0, 63), `row ${ty}`);
+    const expectedRow = ty === 11 ? ORIGINAL_MAP[ty].replace("^^^", " ^ ") : ORIGINAL_MAP[ty];
+    assert.equal(row.slice(0, 63), expectedRow.slice(0, 63), `row ${ty}`);
   }
   const level = parseLevel();
   assert.equal(level.doors["airlock-door"][0].tx, 22);
   assert.equal(level.doors["power-door"][0].tx, 50);
   assert.equal(level.terminals.find((t) => t.system === "reactor_triage").tx, 30);
   assert.deepEqual(level.crew.slice(0, 2).map((c) => [c.id, c.tx]), [["crew-ines", 26], ["crew-malik", 57]]);
+});
+
+test("each chapter has at most two spark tiles", () => {
+  const level = parseLevel();
+  let left = 0;
+  MISSIONS.forEach((mission, index) => {
+    const right = index === MISSIONS.length - 1 ? level.width : level.doors[mission.doors[0]][0].tx;
+    const count = level.hazards.filter(({ tx }) => tx >= left && tx < right).length;
+    assert.ok(count <= 2, `chapter ${mission.id} has ${count} spark tiles`);
+    left = right;
+  });
+});
+
+test("a brief jump clears the tutorial spark tile from several approach distances", () => {
+  const level = parseLevel();
+  const world = createWorld(level);
+  const spark = level.hazards.find((hazard) => hazard.tx < level.doors["airlock-door"][0].tx);
+  const sparkEnd = spark.x + spark.w;
+
+  for (const distance of [16, 32, 48, 64]) {
+    const body = createBody(0, 0);
+    body.x = spark.x - distance - body.w;
+    body.y = (spark.ty + 1) * TILE - body.h;
+    body.onGround = true;
+    body.vx = PHYSICS.moveSpeed;
+    let landed = false;
+
+    for (let frame = 0; frame < 100; frame++) {
+      stepBody(body, { ...idle, right: true, jumpPressed: frame === 0, jumpHeld: frame < 6 }, world, DT);
+      assert.equal(level.hazards.some((hazard) => overlaps(body, hazard)), false, `distance ${distance}`);
+      if (frame > 0 && body.onGround) {
+        landed = true;
+        break;
+      }
+    }
+
+    assert.equal(landed, true, `distance ${distance}: jump lands`);
+    assert.ok(body.x >= sparkEnd, `distance ${distance}: landed beyond the spark`);
+  }
 });
 
 test("each later room sits east of the previous door in chapter order", () => {

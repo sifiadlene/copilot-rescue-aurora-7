@@ -138,6 +138,7 @@ function renderPanel() {
   document.getElementById("mission-story").textContent = t(`mission.${id}.story`);
   const details = document.getElementById("mission-details");
   details.hidden = id === "done";
+  document.getElementById("system-controls").hidden = id === "0";
   if (id !== "done") {
     document.getElementById("mission-objective").textContent = t(`mission.${id}.objective`);
     list(document.getElementById("mission-features"), t(`mission.${id}.features`));

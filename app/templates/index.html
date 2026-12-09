@@ -54,11 +54,13 @@
         <h3 data-i18n="ui.solution">Stuck?</h3>
         <p id="mission-solution"></p>
       </div>
-      <div class="status-row">
-        <span data-i18n="ui.status">System status</span>
-        <span id="system-status" class="badge" data-state="unknown"></span>
+      <div id="system-controls" hidden>
+        <div class="status-row">
+          <span data-i18n="ui.status">System status</span>
+          <span id="system-status" class="badge" data-state="unknown"></span>
+        </div>
+        <button id="check-btn" type="button" data-i18n="ui.checkSystem">Check station systems</button>
       </div>
-      <button id="check-btn" type="button" data-i18n="ui.checkSystem">Check station systems</button>
       <p><span data-i18n="ui.rescued">Crew rescued</span>: <strong id="rescued-count">0</strong></p>
     </aside>
   </main>

@@ -20,7 +20,7 @@ Aucune modification de code n'est requise dans ce chapitre.
    - `/explain comment stepBody gère le saut et le temps de grâce` (avec `app/static/js/engine/physics.js` ouvert)
    - `Que fait le pont dans app/bridge.py?`
 4. Comparez les réponses de Copilot avec le code. Mentionne-t-il que le pont exécute votre module Python et que le jeu n'ouvre les portes que si le module répond correctement?
-5. Dans le jeu : sautez par-dessus la marche, évitez les étincelles, montez sur la plateforme, appuyez sur **E** devant l'interrupteur et rejoignez Inès.
+5. Dans le jeu : sautez par-dessus la marche et l’unique tuile d’étincelles, puis passez sous la plateforme. Du côté droit, maintenez la **barre d’espace** et la **flèche gauche** pour monter dessus. Appuyez sur **E** près de l’interrupteur, traversez le sas et rejoignez Inès.
 
 ## Résultat attendu
 

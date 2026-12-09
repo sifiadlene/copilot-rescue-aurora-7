@@ -19,9 +19,12 @@ async function teleport(page, tx, ty) {
 
 const doorOpen = (page, id) => page.evaluate((id) => window.labGame.isDoorOpen(id), id);
 
-test("tutorial: airlock switch opens the door and Inès is rescued", async ({ page }) => {
+test("tutorial: the airlock opens and Inès is rescued without reactor diagnostics", async ({ page }) => {
+  await page.route("**/api/systems/reactor_triage/status", offline("reactor_triage"));
   await openGame(page);
   await expect(page.locator("#mission-title")).toHaveText("Tutorial · Airlock");
+  await expect(page.locator("#system-status")).toBeHidden();
+  await expect(page.locator("#check-btn")).toBeHidden();
   expect(await doorOpen(page, "airlock-door")).toBe(false);
 
   await teleport(page, 17, 8);
@@ -33,6 +36,8 @@ test("tutorial: airlock switch opens the door and Inès is rescued", async ({ pa
   await expect(page.locator("#rescued-count")).toHaveText("1 / 6", { timeout: 5000 });
   await page.keyboard.up("ArrowRight");
   await expect(page.locator("#mission-title")).toHaveText("Chapter 1 · Reactor diagnostics");
+  await expect(page.locator("#system-status")).toHaveAttribute("data-state", "offline");
+  await expect(page.locator("#check-btn")).toBeVisible();
 });
 
 test("closed airlock door blocks the player", async ({ page }) => {
@@ -45,8 +50,31 @@ test("closed airlock door blocks the player", async ({ page }) => {
   expect(x).toBeLessThan(22 * TILE);
 });
 
-test("chapter 1: repaired diagnostics name the switch that opens the power door", async ({ page }) => {
+test("a short jump clears the tutorial spark tile with real movement", async ({ page }) => {
   await openGame(page);
+  await teleport(page, 11, 11);
+
+  const player = () => page.evaluate(() => {
+    const { x, onGround } = window.labGame.state.player;
+    return { x, onGround };
+  });
+  await expect.poll(async () => (await player()).onGround).toBe(true);
+  await page.keyboard.down("ArrowRight");
+  try {
+    await page.keyboard.down("Space");
+    await page.waitForTimeout(100);
+    await page.keyboard.up("Space");
+    await expect.poll(async () => {
+      const { x, onGround } = await player();
+      return x >= 14 * TILE && onGround;
+    }).toBe(true);
+  } finally {
+    await page.keyboard.up("ArrowRight");
+  }
+});
+
+test("chapter 1: repaired diagnostics name the switch that opens the power door", async ({ page }) => {
+  await openWithProgress(page, { rescued: ["crew-ines"], openedDoors: ["airlock-door"] });
   await expect(page.locator("#system-status")).toHaveAttribute("data-state", "online");
 
   await teleport(page, 36, 11);
@@ -70,7 +98,7 @@ test("chapter 1: offline diagnostics keep the power door sealed", async ({ page 
   await page.route("**/api/systems/reactor_triage/status", (route) =>
     route.fulfill({ json: { system: "reactor_triage", online: false, error: "wrong_result" } })
   );
-  await openGame(page);
+  await openWithProgress(page, { rescued: ["crew-ines"], openedDoors: ["airlock-door"] });
   await expect(page.locator("#system-status")).toHaveAttribute("data-state", "offline");
   await teleport(page, 40, 11);
   await page.keyboard.press("e");

@@ -20,7 +20,7 @@ No code changes are needed in this chapter.
    - `/explain how stepBody handles jumping and coyote time` (with `app/static/js/engine/physics.js` open)
    - `What does the bridge in app/bridge.py do?`
 4. Check Copilot's answers against the code. Does it mention that the bridge runs your Python module and that the game only opens doors when the module answers correctly?
-5. In the game: jump over the step, avoid the sparks, climb onto the platform, press **E** at the switch, and reach Inès.
+5. In the game: jump over the step and the single spark tile, then walk under the platform. From its right side, hold **Space** and **Left** to jump onto it. Press **E** near the switch, walk through the airlock, and reach Inès.
 
 ## Expected result
 
