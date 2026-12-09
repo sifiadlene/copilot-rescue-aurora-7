@@ -1,20 +1,24 @@
 """Bridge between learner-edited Python station systems and the game.
 
 Each system is a module in the configured systems directory with a fixed
-function signature. The game asks for a system's status; we reload the
-learner's module, run it on a fixed synthetic scenario and report whether the
-system is online. Any failure is reported as offline instead of crashing.
+function signature, plus optional declared companion files. The game asks for
+a system's status; we reload the learner's files (see ``station/loader.py``),
+run them on a fixed synthetic scenario and check the result against the
+scenario's independently written expectations. Loading, running and checking
+all happen inside the timeout. Any failure is reported as offline instead of
+crashing.
 """
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import threading
 import traceback
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
+
+from station import loader
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "fixtures"
@@ -27,6 +31,18 @@ class System:
     function: str
     scenario: Callable[[], tuple[tuple, dict]]
     check: Callable[[Any], tuple[bool, Any]]
+    files: tuple[str, ...] = ()  # declared companion files, e.g. a policy helper
+
+
+def same(a: Any, b: Any) -> bool:
+    """Deep equality that also compares types, so ``True`` never passes for ``1``."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    return a == b
 
 
 def _reactor_scenario() -> tuple[tuple, dict]:
@@ -38,8 +54,8 @@ def _reactor_check(result: Any) -> tuple[bool, Any]:
     expected = json.loads((FIXTURES / "reactor_expected.json").read_text(encoding="utf-8"))
     if not isinstance(result, dict):
         return False, {"reason": "triage() must return a dict."}
-    if result != expected:
-        diff = {k: {"got": result.get(k), "expected_type": type(v).__name__} for k, v in expected.items() if result.get(k) != v}
+    if not same(result, expected):
+        diff = [k for k, v in expected.items() if not same(result.get(k), v)] or sorted(set(result) - set(expected))
         return False, {"reason": "Diagnostics do not match the reactor scenario.", "mismatch": sorted(diff)}
     return True, {"restore_switch": result["restore_switch"]}
 
@@ -55,20 +71,6 @@ SYSTEMS: dict[str, System] = {
 }
 
 
-def _load_function(systems_dir: Path, system: System) -> Callable:
-    path = systems_dir / system.module
-    if not path.is_file():
-        raise FileNotFoundError(f"{system.module} not found in {systems_dir}")
-    spec = importlib.util.spec_from_file_location(f"lab_system_{system.name}", path)
-    module = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
-    spec.loader.exec_module(module)
-    func = getattr(module, system.function, None)
-    if not callable(func):
-        raise AttributeError(f"{system.module} must define {system.function}()")
-    return func
-
-
 def system_status(name: str, systems_dir: str | Path, timeout: float = 2.0) -> dict:
     system = SYSTEMS.get(name)
     if system is None:
@@ -78,9 +80,13 @@ def system_status(name: str, systems_dir: str | Path, timeout: float = 2.0) -> d
 
     def run() -> None:
         try:
-            func = _load_function(Path(systems_dir), system)
-            args, kwargs = system.scenario()
-            outcome["result"] = func(*args, **kwargs)
+            # The namespace lives until the learner function and check finish.
+            with loader.loaded(systems_dir, system.module, system.files) as module:
+                func = getattr(module, system.function, None)
+                if not callable(func):
+                    raise AttributeError(f"{system.module} must define {system.function}()")
+                args, kwargs = system.scenario()
+                outcome["checked"] = system.check(func(*args, **kwargs))
         except BaseException as exc:  # learner code may raise anything
             outcome["error"] = f"{type(exc).__name__}: {exc}"
             outcome["trace"] = traceback.format_exc(limit=3)
@@ -94,7 +100,7 @@ def system_status(name: str, systems_dir: str | Path, timeout: float = 2.0) -> d
     if "error" in outcome:
         return {"system": name, "online": False, "error": outcome["error"]}
 
-    online, details = system.check(outcome.get("result"))
+    online, details = outcome["checked"]
     status = {"system": name, "online": online, "details": details}
     if not online:
         status["error"] = "wrong_result"

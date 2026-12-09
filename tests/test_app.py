@@ -1,4 +1,13 @@
+import json
+import os
+import sys
+from dataclasses import replace
 from pathlib import Path
+
+import pytest
+
+from app import bridge
+from station import loader
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -77,3 +86,139 @@ def test_unknown_system_is_rejected(client):
 def test_index_and_missions(client):
     assert b"<canvas" in client.get("/").data
     assert client.get("/api/missions").get_json()["missions"][1]["system"] == "reactor_triage"
+
+
+REACTOR_WITH_HELPER = (
+    "import json\n"
+    "from .reactor_helper import expected\n"
+    "def triage(lines):\n"
+    "    return expected()\n"
+)
+
+
+def helper_returning(switch: str) -> str:
+    expected = json.loads((ROOT / "fixtures" / "reactor_expected.json").read_text(encoding="utf-8"))
+    expected["restore_switch"] = switch
+    return f"def expected():\n    return {expected!r}\n"
+
+
+@pytest.fixture
+def helper_system(monkeypatch):
+    """Pretend the reactor declares a companion helper, like the docking chapter."""
+    system = replace(bridge.SYSTEMS["reactor_triage"], files=("reactor_helper.py",))
+    monkeypatch.setitem(bridge.SYSTEMS, "reactor_triage", system)
+
+
+def leaked_from(folder: Path) -> list[str]:
+    return [name for name, m in list(sys.modules.items()) if str(folder) in str(getattr(m, "__file__", None) or "")]
+
+
+def write_pair(folder: Path, switch: str) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "reactor_triage.py").write_text(REACTOR_WITH_HELPER, encoding="utf-8")
+    helper = folder / "reactor_helper.py"
+    helper.write_text(helper_returning(switch), encoding="utf-8")
+    return helper
+
+
+def test_rapid_same_size_helper_edit_in_same_tick_is_picked_up(helper_system, make_client, tmp_path):
+    helper = write_pair(tmp_path / "systems", "coolant-pump-a")
+    stamp = helper.stat().st_mtime_ns
+    client = make_client(tmp_path / "systems")
+    assert client.get("/api/systems/reactor_triage/status").get_json()["online"] is False
+
+    edited = helper_returning("coolant-pump-b")
+    assert len(edited) == len(helper_returning("coolant-pump-a"))
+    helper.write_text(edited, encoding="utf-8")
+    os.utime(helper, ns=(stamp, stamp))
+    data = client.get("/api/systems/reactor_triage/status").get_json()
+    assert data["online"] is True and data["details"]["restore_switch"] == "coolant-pump-b"
+
+
+def test_alternating_systems_directories_never_mix_helpers(helper_system, tmp_path):
+    write_pair(tmp_path / "a", "coolant-pump-b")
+    write_pair(tmp_path / "b", "plasma-valve")
+    path_before = list(sys.path)
+    for folder, online in [("a", True), ("b", False), ("a", True), ("b", False)]:
+        assert bridge.system_status("reactor_triage", tmp_path / folder)["online"] is online
+    assert sys.path == path_before
+    assert not leaked_from(tmp_path)
+
+
+def test_loader_namespace_is_removed_after_success_and_error(tmp_path):
+    (tmp_path / "main.py").write_text("from .helper import value\n", encoding="utf-8")
+    (tmp_path / "helper.py").write_text("def value():\n    return 7\n", encoding="utf-8")
+    with loader.loaded(tmp_path, "main.py", ["helper.py"]) as module:
+        assert module.value() == 7
+        namespace = module.__package__
+        assert f"{namespace}.helper" in sys.modules
+    assert not [name for name in sys.modules if name.startswith(namespace)]
+
+    with pytest.raises(RuntimeError):
+        with loader.loaded(tmp_path, "main.py", ["helper.py"]) as module:
+            namespace = module.__package__
+            raise RuntimeError("check failed")
+    assert not [name for name in sys.modules if name.startswith(namespace)]
+
+
+def test_loader_rejects_undeclared_unsafe_and_missing_files(tmp_path):
+    (tmp_path / "main.py").write_text("from .secret import x\n", encoding="utf-8")
+    (tmp_path / "secret.py").write_text("x = 1\n", encoding="utf-8")
+    with pytest.raises(ImportError):
+        loader.load(tmp_path, "main.py")
+    for bad in ("../main.py", "sub/main.py", "main.txt", ""):
+        with pytest.raises(ValueError):
+            loader.load(tmp_path, "main.py", [bad])
+    with pytest.raises(FileNotFoundError):
+        loader.load(tmp_path, "main.py", ["absent.py"])
+    assert not leaked_from(tmp_path)
+
+
+@pytest.mark.parametrize("order", [["a.py", "b.py"], ["b.py", "a.py"]])
+def test_companions_may_import_each_other_in_any_declared_order(tmp_path, order):
+    (tmp_path / "main.py").write_text("from .a import f\n", encoding="utf-8")
+    (tmp_path / "a.py").write_text("from .b import g\n\ndef f():\n    return g() + 1\n", encoding="utf-8")
+    (tmp_path / "b.py").write_text("def g():\n    return 1\n", encoding="utf-8")
+    with loader.loaded(tmp_path, "main.py", order) as module:
+        assert module.f() == 2
+    assert not leaked_from(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "return []",
+        "return None",
+        "e = expected(); e['counts']['CRITICAL'] = 5.0; return e",
+        "e = expected(); e['malformed'] = True; return e",
+        "e = expected(); e['extra'] = 1; return e",
+    ],
+)
+def test_malformed_and_bool_for_int_results_are_offline(make_client, tmp_path, body):
+    systems = tmp_path / "systems"
+    systems.mkdir()
+    expected = (ROOT / "fixtures" / "reactor_expected.json").read_text(encoding="utf-8")
+    source = f"import json\ndef expected():\n    return json.loads({expected!r})\ndef triage(lines):\n    {body}\n"
+    (systems / "reactor_triage.py").write_text(source, encoding="utf-8")
+    data = make_client(systems).get("/api/systems/reactor_triage/status").get_json()
+    assert data["online"] is False
+    assert data["error"] == "wrong_result"
+
+
+def test_helper_failures_propagate_as_explicit_offline_errors(helper_system, make_client, tmp_path):
+    systems = tmp_path / "systems"
+    helper = write_pair(systems, "coolant-pump-b")
+    client = make_client(systems)
+
+    helper.write_text("def expected():\n    raise KeyError('dock')\n", encoding="utf-8")
+    assert "KeyError" in client.get("/api/systems/reactor_triage/status").get_json()["error"]
+
+    helper.write_text("def expected(:\n", encoding="utf-8")
+    assert "SyntaxError" in client.get("/api/systems/reactor_triage/status").get_json()["error"]
+
+    helper.unlink()
+    assert "FileNotFoundError" in client.get("/api/systems/reactor_triage/status").get_json()["error"]
+
+    write_pair(systems, "coolant-pump-b")
+    (systems / "reactor_triage.py").write_text("def other():\n    pass\n", encoding="utf-8")
+    assert "AttributeError" in client.get("/api/systems/reactor_triage/status").get_json()["error"]

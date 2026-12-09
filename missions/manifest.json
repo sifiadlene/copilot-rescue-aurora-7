@@ -6,15 +6,18 @@
       "kind": "tutorial",
       "system": null,
       "doors": ["airlock-door"],
-      "crew": "crew-ines"
+      "crew": "crew-ines",
+      "completion": "rescue"
     },
     {
       "id": 1,
       "slug": "01-reactor-diagnostics",
       "kind": "core",
       "system": "reactor_triage",
+      "files": ["reactor_triage.py"],
       "doors": ["power-door"],
       "crew": "crew-malik",
+      "completion": "rescue",
       "test": "missions/01-reactor-diagnostics"
     }
   ],
