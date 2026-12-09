@@ -100,6 +100,16 @@
   "mission.5.expected": "Rescue coordination turns ONLINE: 3 crew assigned, 2 unassigned. The rescue door opens.",
   "mission.5.check": "python -m pytest missions/05-rescue-coordination",
   "mission.5.solution": "Compare with solutions/rescue_coordination.py, or ask your facilitator to run: python -m lab skip-to 6",
+  "mission.6.title": "Chapter 6 · Evacuation console",
+  "mission.6.story": "The evacuation console says “ready” while systems are down and crew are still aboard. It skips missing systems, ignores the crew list and never sorts its blockers.",
+  "mission.6.objective": "Use Copilot CLI (or Copilot in your editor) with scoped requests and reviewed permissions to repair the evacuation readiness check, then rerun the checks yourself and bring the evacuation console ONLINE.",
+  "mission.6.features": ["Copilot CLI: sign-in, repository trust, scoped edit and test requests", "Reviewing tool permission prompts one action at a time", "The same requests in your editor when the CLI is unavailable"],
+  "mission.6.files": ["station/systems/evacuation_console.py", "fixtures/evacuation.json", "missions/06-evacuation-console/tests/test_evacuation_console.py"],
+  "mission.6.prompts": ["copilot", "Explain the contract in the docstring of @station/systems/evacuation_console.py and list what the current code gets wrong. Don't change any files.", "Fix evaluate_evacuation in station/systems/evacuation_console.py so it follows its docstring. Edit only that file.", "Run python -m pytest missions/06-evacuation-console and summarize any failures."],
+  "mission.6.hints": ["Loop over the five known system IDs, not over the keys you received: a missing system is a blocker too.", "Build one list of system and crew blockers, then sort it once.", "Trust only this repository, and read every permission prompt before you approve it."],
+  "mission.6.expected": "The evacuation console turns ONLINE: 2 scenarios checked, 4 blockers found in the blocked one.",
+  "mission.6.check": "python -m pytest missions/06-evacuation-console",
+  "mission.6.solution": "Compare with solutions/evacuation_console.py, or ask your facilitator to run: python -m lab skip-to 7",
 
   "mission.done.title": "Sector clear",
   "mission.done.story": "Inès and Malik are safe. Next chapters: Docking control, Thruster controls, Navigation archive, Rescue coordination, Evacuation console."
