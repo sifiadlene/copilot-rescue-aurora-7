@@ -1,0 +1,6 @@
+{
+  "counts": {"INFO": 2, "WARN": 2, "ERROR": 2, "CRITICAL": 5},
+  "critical_subsystems": ["coolant-pump-a", "coolant-pump-b", "plasma-valve"],
+  "restore_switch": "coolant-pump-b",
+  "malformed": 1
+}

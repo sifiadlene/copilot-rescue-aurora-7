@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+instance/
+*.sqlite3
+.pytest_cache/
+.lab-backups/
+node_modules/
+test-results/
+playwright-report/
+.DS_Store

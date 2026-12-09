@@ -1,0 +1,28 @@
+{
+  "missions": [
+    {
+      "id": 0,
+      "slug": "00-airlock",
+      "kind": "tutorial",
+      "system": null,
+      "doors": ["airlock-door"],
+      "crew": "crew-ines"
+    },
+    {
+      "id": 1,
+      "slug": "01-reactor-diagnostics",
+      "kind": "core",
+      "system": "reactor_triage",
+      "doors": ["power-door"],
+      "crew": "crew-malik",
+      "test": "missions/01-reactor-diagnostics"
+    }
+  ],
+  "comingNext": [
+    "02-docking-control",
+    "03-thruster-controls",
+    "04-navigation-archive",
+    "05-rescue-coordination",
+    "06-evacuation-console"
+  ]
+}

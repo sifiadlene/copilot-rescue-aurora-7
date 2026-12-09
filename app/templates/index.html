@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aurora-7 Rescue · GitHub Copilot lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 data-i18n="app.title">Aurora-7 Rescue</h1>
+      <p data-i18n="app.subtitle">A GitHub Copilot lab</p>
+    </div>
+    <div class="toolbar">
+      <label for="lang-select" data-i18n="ui.language">Language</label>
+      <select id="lang-select">
+        <option value="en">English</option>
+        <option value="fr-CA">Français (Canada)</option>
+      </select>
+      <button id="pause-btn" type="button" data-i18n="ui.pause">Pause</button>
+      <button id="restart-btn" type="button" data-i18n="ui.restartRoom">Back to checkpoint</button>
+      <button id="reset-btn" type="button" class="danger" data-i18n="ui.resetProgress">Reset progress</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+      <canvas id="game" width="960" height="448" aria-label="Station game view" tabindex="0"></canvas>
+      <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+      <p class="controls" data-i18n="ui.controls"></p>
+      <p class="controls" data-i18n="ui.textRoute"></p>
+    </section>
+
+    <aside class="panel" aria-labelledby="mission-title">
+      <p class="eyebrow" data-i18n="ui.mission">Mission</p>
+      <h2 id="mission-title"></h2>
+      <p id="mission-story"></p>
+      <div id="mission-details">
+        <h3 data-i18n="ui.objective">Objective</h3>
+        <p id="mission-objective"></p>
+        <h3 data-i18n="ui.features">Copilot features</h3>
+        <ul id="mission-features"></ul>
+        <h3 data-i18n="ui.files">Files to open</h3>
+        <ul id="mission-files" class="mono"></ul>
+        <h3 data-i18n="ui.prompts">Prompts</h3>
+        <ol id="mission-prompts" class="prompts"></ol>
+        <h3 data-i18n="ui.hints">Hints</h3>
+        <ul id="mission-hints"></ul>
+        <h3 data-i18n="ui.expected">In the game</h3>
+        <p id="mission-expected"></p>
+        <h3 data-i18n="ui.check">Self-check</h3>
+        <p id="mission-check" class="mono"></p>
+        <h3 data-i18n="ui.solution">Stuck?</h3>
+        <p id="mission-solution"></p>
+      </div>
+      <div class="status-row">
+        <span data-i18n="ui.status">System status</span>
+        <span id="system-status" class="badge" data-state="unknown"></span>
+      </div>
+      <button id="check-btn" type="button" data-i18n="ui.checkSystem">Check station systems</button>
+      <p><span data-i18n="ui.rescued">Crew rescued</span>: <strong id="rescued-count">0</strong></p>
+    </aside>
+  </main>
+
+  <script type="module" src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

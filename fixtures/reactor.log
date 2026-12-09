@@ -1,0 +1,14 @@
+# Station Aurora-7 reactor log (synthetic training data)
+2026-03-01T08:00:00Z INFO [reactor-core] Startup sequence complete
+2026-03-01T08:01:10Z WARN [coolant-pump-a] Flow rate below nominal
+2026-03-01T08:02:00Z ERROR [plasma-valve] Valve response delayed
+2026-03-01T08:02:30Z CRITICAL [coolant-pump-a] Pressure drop detected
+  2026-03-01T08:03:00Z critical [coolant-pump-b] Seal failure
+2026-03-01T08:03:20Z Critical [coolant-pump-b] Temperature spike
+
+2026-03-01T08:04:00Z ERROR [coolant-pump-b] Auto-restart failed
+2026-03-01T08:04:30Z CRITICAL [plasma-valve] Containment warning
+2026-03-01T08:05:00Z INFO [reactor-core] Diagnostics requested
+this line is corrupted by radiation
+2026-03-01T08:06:00Z CRITICAL [coolant-pump-b] Seal failure persists
+2026-03-01T08:06:30Z warn [plasma-valve] Manual override engaged
