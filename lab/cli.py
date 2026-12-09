@@ -32,13 +32,13 @@ def skip_to(chapter: int, root: Path = ROOT) -> list[str]:
     backup_dir = root / ".lab-backups" / datetime.now().strftime("%Y%m%d-%H%M%S")
     applied = []
     for mission in targets:
-        name = f"{mission['system']}.py"
-        source = root / "solutions" / name
-        dest = root / "station" / "systems" / name
-        if dest.exists():
-            backup_dir.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(dest, backup_dir / name)
-        shutil.copy2(source, dest)
+        for name in mission.get("files") or [f"{mission['system']}.py"]:
+            source = root / "solutions" / name
+            dest = root / "station" / "systems" / name
+            if dest.exists():
+                backup_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(dest, backup_dir / name)
+            shutil.copy2(source, dest)
         applied.append(mission["system"])
     return applied
 

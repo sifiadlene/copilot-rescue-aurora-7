@@ -60,6 +60,16 @@
   "mission.1.expected": "The terminal turns cyan and names the faulty subsystem. The right switch opens the power door.",
   "mission.1.check": "python -m pytest missions/01-reactor-diagnostics",
   "mission.1.solution": "Compare with solutions/reactor_triage.py, or ask your facilitator to run: python -m lab skip-to 2",
+  "mission.2.title": "Chapter 2 · Docking control",
+  "mission.2.story": "Rescue shuttles circle the docking ring, but the controller sends ships to offline or occupied docks. The docking door stays sealed until every ship is assigned safely.",
+  "mission.2.objective": "Repair assign_docks() and its policy helper can_dock() together so docking control comes ONLINE, then open the docking door and free the crew member behind it.",
+  "mission.2.features": ["Agent mode: plan and apply a change across two files", "Repository custom instructions (.github/copilot-instructions.md)", "Reviewing a multi-file diff before accepting it"],
+  "mission.2.files": ["station/systems/docking_control.py", "station/systems/docking_policy.py", "fixtures/docking.json", "missions/02-docking-control/tests/test_docking_control.py", ".github/copilot-instructions.md"],
+  "mission.2.prompts": ["Which repository custom instructions apply to station/systems/? Summarize them.", "Explain how docking_control.py and docking_policy.py work together.", "Agent mode: make python -m pytest missions/02-docking-control pass by fixing docking_control.py and docking_policy.py. Do not edit tests or fixtures.", "Show me the diff for both files and explain why each change is needed."],
+  "mission.2.hints": ["The policy answers one question: may this ship use this dock? The controller remembers which docks are taken.", "An exact fit is allowed; an offline dock never is.", "True is not a valid size, even though Python treats it like 1."],
+  "mission.2.expected": "Docking control turns ONLINE: three ships docked, one waiting. The docking door opens.",
+  "mission.2.check": "python -m pytest missions/02-docking-control",
+  "mission.2.solution": "Compare with solutions/docking_control.py and solutions/docking_policy.py, or ask your facilitator to run: python -m lab skip-to 3",
 
   "mission.done.title": "Sector clear",
   "mission.done.story": "Inès and Malik are safe. Next chapters: Docking control, Thruster controls, Navigation archive, Rescue coordination, Evacuation console."

@@ -60,6 +60,16 @@
   "mission.1.expected": "Le terminal devient cyan et nomme le sous-système en panne. Le bon interrupteur ouvre la porte d'alimentation.",
   "mission.1.check": "python -m pytest missions/01-reactor-diagnostics",
   "mission.1.solution": "Comparez avec solutions/reactor_triage.py, ou demandez à l'animateur d'exécuter : python -m lab skip-to 2",
+  "mission.2.title": "Chapitre 2 · Contrôle d’amarrage",
+  "mission.2.story": "Les navettes de sauvetage tournent autour de l’anneau d’amarrage, mais le contrôleur envoie des vaisseaux vers des quais hors ligne ou déjà occupés. La porte d’amarrage reste scellée tant que chaque vaisseau n’est pas assigné en toute sécurité.",
+  "mission.2.objective": "Réparez ensemble assign_docks() et sa règle can_dock() pour que le contrôle d’amarrage passe EN LIGNE, puis ouvrez la porte d’amarrage et libérez le membre d’équipage derrière.",
+  "mission.2.features": ["Mode agent : planifier et appliquer un changement dans deux fichiers", "Instructions personnalisées du dépôt (.github/copilot-instructions.md)", "Réviser un diff multifichier avant de l’accepter"],
+  "mission.2.files": ["station/systems/docking_control.py", "station/systems/docking_policy.py", "fixtures/docking.json", "missions/02-docking-control/tests/test_docking_control.py", ".github/copilot-instructions.md"],
+  "mission.2.prompts": ["Quelles instructions personnalisées du dépôt s’appliquent à station/systems/? Résume-les.", "Explique comment docking_control.py et docking_policy.py fonctionnent ensemble.", "Mode agent : fais passer python -m pytest missions/02-docking-control en corrigeant docking_control.py et docking_policy.py. Ne modifie ni les tests ni les données de référence.", "Montre-moi le diff des deux fichiers et explique pourquoi chaque changement est nécessaire."],
+  "mission.2.hints": ["La règle répond à une seule question : ce vaisseau peut-il utiliser ce quai? Le contrôleur retient quels quais sont pris.", "Un ajustement exact est permis; un quai hors ligne ne l’est jamais.", "True n’est pas une taille valide, même si Python le traite comme 1."],
+  "mission.2.expected": "Le contrôle d’amarrage passe EN LIGNE : trois vaisseaux amarrés, un en attente. La porte d’amarrage s’ouvre.",
+  "mission.2.check": "python -m pytest missions/02-docking-control",
+  "mission.2.solution": "Comparez avec solutions/docking_control.py et solutions/docking_policy.py, ou demandez à votre animateur d’exécuter : python -m lab skip-to 3",
 
   "mission.done.title": "Secteur dégagé",
   "mission.done.story": "Inès et Malik sont en sécurité. Prochains chapitres : Contrôle d'amarrage, Commandes des propulseurs, Archives de navigation, Coordination du sauvetage, Console d'évacuation."
