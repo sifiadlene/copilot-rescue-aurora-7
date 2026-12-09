@@ -81,7 +81,7 @@ Vous préférez ne pas jouer? Suivez le [parcours texte seulement](docs/fr-CA/pa
 | 2 | [Contrôle d'amarrage](docs/fr-CA/02-controle-amarrage.md) | Mode agent, modifications multifichiers, instructions personnalisées | 🔜 À venir |
 | 3 | [Commandes des propulseurs](docs/fr-CA/03-commandes-propulseurs.md) | Mode plan, fichiers de requêtes, revue des modifications | 🔜 À venir |
 | 4 | [Archives de navigation](docs/fr-CA/04-archives-navigation.md) | Serveurs MCP, revue de code par Copilot | 🔜 À venir |
-| 5 | Coordination du sauvetage | Agent infonuagique Copilot à partir d'un ticket | 🔜 À venir |
+| 5 | [Coordination du sauvetage](docs/fr-CA/05-coordination-sauvetage.md) | Agent infonuagique Copilot à partir d'un ticket | 🔜 À venir |
 | 6 | Console d'évacuation | Copilot CLI | 🔜 À venir |
 
 ## Pour les animateurs

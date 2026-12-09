@@ -81,7 +81,7 @@ If you prefer not to play, follow the [text-only route](docs/en/text-route.md): 
 | 2 | [Docking control](docs/en/02-docking-control.md) | Agent mode, multi-file edits, custom instructions | 🔜 Coming next |
 | 3 | [Thruster controls](docs/en/03-thruster-controls.md) | Plan mode, prompt files, reviewing changes | 🔜 Coming next |
 | 4 | [Navigation archive](docs/en/04-navigation-archive.md) | MCP servers, Copilot code review | 🔜 Coming next |
-| 5 | Rescue coordination | Copilot cloud agent from an issue | 🔜 Coming next |
+| 5 | [Rescue coordination](docs/en/05-rescue-coordination.md) | Copilot cloud agent from an issue | 🔜 Coming next |
 | 6 | Evacuation console | Copilot CLI | 🔜 Coming next |
 
 ## For facilitators

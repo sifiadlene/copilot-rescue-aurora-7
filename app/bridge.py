@@ -132,6 +132,17 @@ SYSTEMS: dict[str, System] = {
             lambda e: {"route": " -> ".join(e["path"]), "cost": e["cost"]},
         ),
     ),
+    "rescue_coordination": System(
+        name="rescue_coordination",
+        module="rescue_coordination.py",
+        function="assign_rescues",
+        scenario=_fixture_scenario("rescue.json", "crew", "pods"),
+        check=_fixture_check(
+            "rescue.json",
+            "assign_rescues()",
+            lambda e: {"assigned": len(e["assignments"]), "unassigned": len(e["unassigned"])},
+        ),
+    ),
 }
 
 
