@@ -30,7 +30,7 @@ test("tutorial: airlock switch opens the door and Inès is rescued", async ({ pa
 
   await teleport(page, 20, 11);
   await page.keyboard.down("ArrowRight");
-  await expect(page.locator("#rescued-count")).toHaveText("1 / 2", { timeout: 5000 });
+  await expect(page.locator("#rescued-count")).toHaveText("1 / 6", { timeout: 5000 });
   await page.keyboard.up("ArrowRight");
   await expect(page.locator("#mission-title")).toHaveText("Chapter 1 · Reactor diagnostics");
 });
@@ -107,4 +107,55 @@ test("pause freezes the simulation", async ({ page }) => {
   await page.waitForTimeout(400);
   await page.keyboard.up("ArrowRight");
   expect(await page.evaluate(() => window.labGame.state.player.x)).toBe(before);
+});
+
+const ALL_CREW = ["crew-ines", "crew-malik", "crew-02", "crew-03", "crew-04", "crew-05"];
+const EARLY_DOORS = ["airlock-door", "power-door", "docking-door", "thruster-door", "navigation-door", "rescue-door"];
+
+async function openWithProgress(page, progress) {
+  await page.request.delete("/api/progress");
+  await page.request.put("/api/progress", { data: progress });
+  await page.goto("/");
+  await page.waitForFunction(() => window.labGame && document.getElementById("mission-title").textContent.length > 0);
+  await page.locator("#game").click();
+}
+
+test("old two-rescue save advances to chapter 2 and the docking terminal opens its door", async ({ page }) => {
+  await openWithProgress(page, { rescued: ["crew-ines", "crew-malik"], openedDoors: ["airlock-door", "power-door"] });
+  await expect(page.locator("#mission-title")).toHaveText(/^Chapter 2/);
+  await expect(page.locator("#rescued-count")).toHaveText("2 / 6");
+  await expect(page.locator("#system-status")).toHaveAttribute("data-system", "docking_control");
+  expect(await doorOpen(page, "power-door")).toBe(true);
+
+  await teleport(page, 89, 11);
+  await page.keyboard.press("e");
+  await expect(page.locator("#toast")).toContainText("Locked");
+  expect(await doorOpen(page, "thruster-door")).toBe(false);
+
+  await teleport(page, 73, 11);
+  await page.keyboard.press("e");
+  await expect.poll(() => doorOpen(page, "docking-door")).toBe(true);
+});
+
+test("final exit opens only after the evacuation snapshot is saved", async ({ page }) => {
+  await openWithProgress(page, { rescued: ALL_CREW, openedDoors: EARLY_DOORS });
+  await expect(page.locator("#mission-title")).toHaveText(/^Chapter 6/);
+  let reject = true;
+  await page.route("**/api/progress", (route) =>
+    route.request().method() === "PUT" && reject
+      ? route.fulfill({ status: 400, json: { error: "invalid_progress", messages: ["rejected"] } })
+      : route.continue()
+  );
+  await teleport(page, 134, 11);
+  await page.keyboard.press("e");
+  await expect(page.locator("#toast")).toContainText("press E to try again", { timeout: 10000 });
+  expect(await doorOpen(page, "evacuation-door")).toBe(false);
+
+  reject = false;
+  await page.keyboard.press("e");
+  await expect(page.locator("#mission-title")).toHaveText("Station evacuated", { timeout: 10000 });
+  expect(await doorOpen(page, "evacuation-door")).toBe(true);
+  const saved = await (await page.request.get("/api/progress")).json();
+  expect(saved.openedDoors).toContain("evacuation-door");
+  expect(saved.rescued).toEqual([...ALL_CREW].sort());
 });
