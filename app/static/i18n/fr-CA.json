@@ -100,6 +100,16 @@
   "mission.5.expected": "La coordination du sauvetage passe EN LIGNE : 3 membres affectés, 2 non affectés. La porte de sauvetage s’ouvre.",
   "mission.5.check": "python -m pytest missions/05-rescue-coordination",
   "mission.5.solution": "Comparez avec solutions/rescue_coordination.py, ou demandez à votre animateur d’exécuter : python -m lab skip-to 6",
+  "mission.6.title": "Chapitre 6 · Console d’évacuation",
+  "mission.6.story": "La console d’évacuation affiche « prêt » alors que des systèmes sont en panne et que de l’équipage est encore à bord. Elle ignore les systèmes absents, la liste de l’équipage et ne trie jamais ses bloqueurs.",
+  "mission.6.objective": "Utilisez Copilot CLI (ou Copilot dans votre éditeur) avec des demandes délimitées et des autorisations révisées pour réparer la vérification d’évacuation, relancez vous-même les vérifications et faites passer la console d’évacuation EN LIGNE.",
+  "mission.6.features": ["Copilot CLI : connexion, confiance envers le dépôt, demandes de modification et de test délimitées", "Réviser les demandes d’autorisation d’outils une action à la fois", "Les mêmes demandes dans votre éditeur quand la CLI n’est pas offerte"],
+  "mission.6.files": ["station/systems/evacuation_console.py", "fixtures/evacuation.json", "missions/06-evacuation-console/tests/test_evacuation_console.py"],
+  "mission.6.prompts": ["copilot", "Explique le contrat de la docstring de @station/systems/evacuation_console.py et liste ce que le code actuel fait mal. Ne modifie aucun fichier.", "Corrige evaluate_evacuation dans station/systems/evacuation_console.py pour qu’elle respecte sa docstring. Modifie seulement ce fichier.", "Exécute python -m pytest missions/06-evacuation-console et résume les échecs."],
+  "mission.6.hints": ["Parcourez les cinq ID de systèmes connus, pas les clés reçues : un système absent est aussi un bloqueur.", "Construisez une seule liste de bloqueurs de systèmes et d’équipage, puis triez-la une fois.", "Faites confiance à ce dépôt seulement et lisez chaque demande d’autorisation avant de l’approuver."],
+  "mission.6.expected": "La console d’évacuation passe EN LIGNE : 2 scénarios vérifiés, 4 bloqueurs trouvés dans le scénario bloqué.",
+  "mission.6.check": "python -m pytest missions/06-evacuation-console",
+  "mission.6.solution": "Comparez avec solutions/evacuation_console.py, ou demandez à votre animateur d’exécuter : python -m lab skip-to 7",
 
   "mission.done.title": "Secteur dégagé",
   "mission.done.story": "Inès et Malik sont en sécurité. Prochains chapitres : Contrôle d'amarrage, Commandes des propulseurs, Archives de navigation, Coordination du sauvetage, Console d'évacuation."

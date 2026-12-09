@@ -93,6 +93,22 @@ def test_edits_are_picked_up_without_restart(make_client, tmp_path):
     assert client.get("/api/systems/reactor_triage/status").get_json()["online"] is True
 
 
+@pytest.mark.parametrize(
+    "report",
+    [
+        {"ready": True, "blockers": []},
+        {"ready": False, "blockers": ["crew:Crew-02", "crew:crew-03", "system:docking_control", "system:rescue_coordination"]},
+    ],
+    ids=["always-ready", "always-blocked"],
+)
+def test_constant_evacuation_report_stays_offline(tmp_path, report):
+    systems = tmp_path / "systems"
+    systems.mkdir()
+    (systems / "evacuation_console.py").write_text(f"def evaluate_evacuation(s, r, q):\n    return {report!r}\n")
+    status = bridge.system_status("evacuation_console", systems)
+    assert status["online"] is False and status["error"] == "wrong_result"
+
+
 def test_unknown_system_is_rejected(client):
     assert client.get("/api/systems/..%2Fsecrets/status").status_code == 404
     assert client.get("/api/systems/os/status").status_code == 404

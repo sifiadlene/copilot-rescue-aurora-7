@@ -1,0 +1,37 @@
+{
+  "scenarios": [
+    {
+      "name": "blocked",
+      "systems": {
+        "thruster_controls": true,
+        "reactor_triage": true,
+        "docking_control": false,
+        "navigation_archive": true
+      },
+      "rescued": ["crew-02", "crew-01", "crew-07"],
+      "required_crew": ["crew-03", "crew-01", "Crew-02"],
+      "expected": {
+        "ready": false,
+        "blockers": [
+          "crew:Crew-02",
+          "crew:crew-03",
+          "system:docking_control",
+          "system:rescue_coordination"
+        ]
+      }
+    },
+    {
+      "name": "ready",
+      "systems": {
+        "rescue_coordination": true,
+        "navigation_archive": true,
+        "thruster_controls": true,
+        "docking_control": true,
+        "reactor_triage": true
+      },
+      "rescued": ["crew-05", "crew-03", "crew-01", "crew-04", "crew-02", "crew-09"],
+      "required_crew": ["crew-01", "crew-02", "crew-03", "crew-04", "crew-05"],
+      "expected": {"ready": true, "blockers": []}
+    }
+  ]
+}

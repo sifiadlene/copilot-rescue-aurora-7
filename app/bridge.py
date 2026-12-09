@@ -32,6 +32,9 @@ class System:
     scenario: Callable[[], tuple[tuple, dict]]
     check: Callable[[Any], tuple[bool, Any]]
     files: tuple[str, ...] = ()  # declared companion files, e.g. a policy helper
+    # When True, ``scenario`` returns a list of (args, kwargs) cases; the
+    # function runs once per case and ``check`` receives the list of results.
+    multi: bool = False
 
 
 def same(a: Any, b: Any) -> bool:
@@ -90,6 +93,32 @@ def _fixture_check(name: str, label: str, details: Callable[[dict], Any]) -> Cal
     return check
 
 
+def _evacuation_scenario() -> list[tuple[tuple, dict]]:
+    return [
+        ((case["systems"], case["rescued"], case["required_crew"]), {})
+        for case in _fixture("evacuation.json")["scenarios"]
+    ]
+
+
+def _evacuation_check(results: list[Any]) -> tuple[bool, Any]:
+    """Every scenario (ready and blocked) must match, so constant answers fail."""
+    cases = _fixture("evacuation.json")["scenarios"]
+    for case, result in zip(cases, results):
+        if not isinstance(result, dict):
+            return False, {"reason": "evaluate_evacuation() must return a dict."}
+        if not same(result, case["expected"]):
+            keys = set(case["expected"]) | set(result)
+            mismatch = sorted(
+                k for k in keys if k not in case["expected"] or k not in result or not same(result[k], case["expected"][k])
+            )
+            return False, {
+                "reason": f"evaluate_evacuation() does not match the {case['name']} scenario.",
+                "mismatch": mismatch,
+            }
+    blocked = next(c for c in cases if not c["expected"]["ready"])
+    return True, {"scenarios": len(cases), "blockers": len(blocked["expected"]["blockers"])}
+
+
 SYSTEMS: dict[str, System] = {
     "reactor_triage": System(
         name="reactor_triage",
@@ -143,6 +172,14 @@ SYSTEMS: dict[str, System] = {
             lambda e: {"assigned": len(e["assignments"]), "unassigned": len(e["unassigned"])},
         ),
     ),
+    "evacuation_console": System(
+        name="evacuation_console",
+        module="evacuation_console.py",
+        function="evaluate_evacuation",
+        scenario=_evacuation_scenario,
+        check=_evacuation_check,
+        multi=True,
+    ),
 }
 
 
@@ -160,8 +197,12 @@ def system_status(name: str, systems_dir: str | Path, timeout: float = 2.0) -> d
                 func = getattr(module, system.function, None)
                 if not callable(func):
                     raise AttributeError(f"{system.module} must define {system.function}()")
-                args, kwargs = system.scenario()
-                outcome["checked"] = system.check(func(*args, **kwargs))
+                if system.multi:
+                    results = [func(*args, **kwargs) for args, kwargs in system.scenario()]
+                    outcome["checked"] = system.check(results)
+                else:
+                    args, kwargs = system.scenario()
+                    outcome["checked"] = system.check(func(*args, **kwargs))
         except BaseException as exc:  # learner code may raise anything
             outcome["error"] = f"{type(exc).__name__}: {exc}"
             outcome["trace"] = traceback.format_exc(limit=3)

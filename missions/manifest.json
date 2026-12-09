@@ -63,9 +63,18 @@
       "crew": "crew-05",
       "completion": "rescue",
       "test": "missions/05-rescue-coordination"
+    },
+    {
+      "id": 6,
+      "slug": "06-evacuation-console",
+      "kind": "core",
+      "system": "evacuation_console",
+      "files": ["evacuation_console.py"],
+      "doors": ["evacuation-door"],
+      "crew": null,
+      "completion": "evacuation",
+      "test": "missions/06-evacuation-console"
     }
   ],
-  "comingNext": [
-    "06-evacuation-console"
-  ]
+  "comingNext": []
 }
