@@ -6,7 +6,7 @@
 
 - Demandez aux participants de suivre l'installation du [README](../../README.fr-CA.md) à l'avance et de confirmer que `python run.py` affiche le jeu.
 - Vérifiez que chacun dispose d'une licence GitHub Copilot active et est connecté dans son éditeur.
-- Lancez `python -m lab status` sur votre poste : les six systèmes (de `reactor_triage` à `evacuation_console`) doivent être **OFFLINE** (hors ligne) au départ.
+- Lancez `python -m lab status` sur votre poste : `reactor_triage` doit être **ONLINE** (en ligne) au départ, et les cinq autres systèmes doivent être **OFFLINE** (hors ligne).
 
 ## Déroulement suggéré
 

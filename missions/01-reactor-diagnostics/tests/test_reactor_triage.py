@@ -1,7 +1,6 @@
 """Chapter 1 checks. Run: python -m pytest missions/01-reactor-diagnostics
 
-These fail on the starter on purpose. Repair station/systems/reactor_triage.py
-with Copilot until they pass, then reload the game.
+These verify the diagnostics used to name the correct reactor switch.
 """
 
 import json

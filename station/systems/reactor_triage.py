@@ -1,4 +1,4 @@
-"""Reactor diagnostics — Chapter 1 starter (you edit this file).
+"""Reactor diagnostics — Chapter 1 learner module.
 
 The station game calls ``triage(lines)`` with the reactor log and uses
 ``restore_switch`` to decide which reactor switch powers the sealed door.
@@ -37,10 +37,10 @@ LINE_PATTERN = re.compile(r"^(\S+)\s+(\w+)\s+\[([^\]]+)\]\s*(.*)$")
 
 def parse_line(line: str) -> tuple[str, str] | None:
     """Return (LEVEL, subsystem) for a valid line, otherwise None."""
-    match = LINE_PATTERN.match(line)
+    match = LINE_PATTERN.match(line.strip())
     if not match:
         return None
-    level = match.group(2)
+    level = match.group(2).upper()
     if level not in LEVELS:
         return None
     return level, match.group(3)
@@ -52,7 +52,8 @@ def triage(lines: list[str]) -> dict:
     malformed = 0
 
     for line in lines:
-        if line.startswith("#"):
+        line = line.strip()
+        if not line or line.startswith("#"):
             continue
         parsed = parse_line(line)
         if parsed is None:
@@ -63,9 +64,11 @@ def triage(lines: list[str]) -> dict:
         if level == "CRITICAL":
             critical_by_subsystem[subsystem] = critical_by_subsystem.get(subsystem, 0) + 1
 
-    # TODO: pick the subsystem with the most CRITICAL entries
-    # (ties: alphabetically first; None when there are none).
-    restore_switch = None
+    restore_switch = min(
+        critical_by_subsystem,
+        key=lambda subsystem: (-critical_by_subsystem[subsystem], subsystem),
+        default=None,
+    )
 
     return {
         "counts": counts,

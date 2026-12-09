@@ -9,8 +9,7 @@ It covers the same Copilot exercises; the game is only a visual reward.
 
 Follow the setup in the [README](../../README.md). You don't need to start the server.
 
-Each chapter has the same shape: read the chapter guide, make the change with Copilot, then check it yourself from the command line instead of the in-game terminal.
-`python -m lab status` shows all six systems; a system you haven't reached yet is expected to be **OFFLINE**.
+Read each chapter guide and check the system from the command line instead of using the in-game terminal. Chapter 1 starts online; the other systems stay offline until repaired with Copilot.
 
 ## Tutorial
 
@@ -18,7 +17,7 @@ Open the repository in your editor, open Copilot Chat, and run the prompts from 
 
 ## Chapter 1
 
-1. Follow steps 1 and 3 to 7 of the [Chapter 1 guide](01-reactor-diagnostics.md#steps).
+1. Follow steps 1 and 2 of the [Chapter 1 guide](01-reactor-diagnostics.md#steps).
 2. Instead of using the in-game terminal, check the station from the command line:
 
    ```bash

@@ -8,7 +8,7 @@ Each chapter is a **real coding mission** in Python. Use Copilot to complete it,
 
 | What you do in code | What happens in the game |
 |---|---|
-| Fix `station/systems/reactor_triage.py` with Copilot | Diagnostics come online and name the faulty switch |
+| Inspect `station/systems/reactor_triage.py` with Copilot | Working diagnostics name the faulty switch |
 | Pull the right reactor switch | The power door opens and Malik is rescued |
 | Repair chapters 2 to 5 (docking, thrusters, navigation, rescue) | Each room's door opens and another crew member is rescued |
 | Repair the evacuation console (chapter 6) | The shuttle door opens once every system is online and the evacuation is saved |

@@ -33,10 +33,13 @@ def test_progress_reset(client):
     assert client.delete("/api/progress").get_json()["rescued"] == []
 
 
-def test_starter_reactor_is_offline_without_crashing(make_client):
+def test_learner_reactor_is_online_and_names_switch(make_client):
     data = make_client(ROOT / "station" / "systems").get("/api/systems/reactor_triage/status").get_json()
-    assert data["online"] is False
-    assert data["error"] == "wrong_result"
+    assert data == {
+        "system": "reactor_triage",
+        "online": True,
+        "details": {"restore_switch": "coolant-pump-b"},
+    }
 
 
 def test_reference_reactor_is_online_and_names_switch(make_client):
@@ -50,12 +53,14 @@ REGISTERED = [m for m in MANIFEST["missions"] if m.get("system")]
 
 
 @pytest.mark.parametrize("mission", REGISTERED, ids=lambda m: m["system"])
-def test_registered_system_is_offline_on_starter_and_online_on_reference(make_client, mission):
+def test_registered_system_has_expected_learner_and_reference_status(make_client, mission):
     system = bridge.SYSTEMS[mission["system"]]
     assert [system.module, *system.files] == mission["files"]
     url = f"/api/systems/{mission['system']}/status"
     starter = make_client(ROOT / "station" / "systems").get(url).get_json()
-    assert starter["online"] is False and starter["error"], starter
+    assert starter["online"] is (system.name == "reactor_triage"), starter
+    if not starter["online"]:
+        assert starter["error"], starter
     reference = make_client(ROOT / "solutions").get(url).get_json()
     assert reference["online"] is True, reference
 
@@ -86,9 +91,11 @@ def test_edits_are_picked_up_without_restart(make_client, tmp_path):
     systems = tmp_path / "systems"
     systems.mkdir()
     module = systems / "reactor_triage.py"
-    module.write_text("def triage(lines):\n    return {}\n")
+    module.write_text("def triage(lines):\n    return {}\n", encoding="utf-8")
     client = make_client(systems)
-    assert client.get("/api/systems/reactor_triage/status").get_json()["online"] is False
+    response = client.get("/api/systems/reactor_triage/status").get_json()
+    assert response["online"] is False
+    assert response["error"] == "wrong_result"
     module.write_text((ROOT / "solutions" / "reactor_triage.py").read_text(encoding="utf-8"), encoding="utf-8")
     assert client.get("/api/systems/reactor_triage/status").get_json()["online"] is True
 

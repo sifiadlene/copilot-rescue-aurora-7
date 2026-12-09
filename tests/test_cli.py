@@ -131,8 +131,9 @@ def test_status_reports_offline_reason_and_online_switch(monkeypatch, capsys):
     monkeypatch.setenv("LAB_SYSTEMS_DIR", str(ROOT / "station" / "systems"))
     main(["status"])
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].startswith("OFFLINE reactor_triage Diagnostics do not match")
-    assert all(line.startswith("OFFLINE ") for line in lines)
+    assert lines[0] == "ONLINE  reactor_triage restore_switch=coolant-pump-b"
+    assert lines[1].startswith("OFFLINE docking_control assign_docks() does not match")
+    assert all(line.startswith("OFFLINE ") for line in lines[1:])
 
     monkeypatch.setenv("LAB_SYSTEMS_DIR", str(ROOT / "solutions"))
     main(["status"])

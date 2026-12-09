@@ -9,8 +9,7 @@ Il couvre les mêmes exercices Copilot; le jeu n'est qu'une récompense visuelle
 
 Suivez l'installation décrite dans le [README](../../README.fr-CA.md). Il n'est pas nécessaire de lancer le serveur.
 
-Chaque chapitre suit le même modèle : lisez le guide du chapitre, faites la modification avec Copilot, puis vérifiez-la vous-même en ligne de commande plutôt qu'au terminal du jeu.
-`python -m lab status` affiche les six systèmes; un système que vous n'avez pas encore atteint est normalement **OFFLINE** (hors ligne).
+Lisez le guide de chaque chapitre et vérifiez le système en ligne de commande plutôt qu’au terminal du jeu. Le système du chapitre 1 est déjà en ligne; les autres restent hors ligne jusqu’à leur réparation avec Copilot.
 
 ## Tutoriel
 
@@ -18,7 +17,7 @@ Ouvrez le dépôt dans votre éditeur, ouvrez Copilot Chat et lancez les requêt
 
 ## Chapitre 1
 
-1. Suivez les étapes 1 et 3 à 7 du [guide du chapitre 1](01-diagnostic-reacteur.md#étapes).
+1. Suivez les étapes 1 et 2 du [guide du chapitre 1](01-diagnostic-reacteur.md#étapes).
 2. Au lieu d'utiliser le terminal du jeu, vérifiez la station en ligne de commande :
 
    ```bash

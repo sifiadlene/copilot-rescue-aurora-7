@@ -8,7 +8,7 @@ Chaque chapitre est une **vraie mission de code** en Python : complétez-la avec
 
 | Ce que vous faites dans le code | Ce qui se passe dans le jeu |
 |---|---|
-| Corriger `station/systems/reactor_triage.py` avec Copilot | Le diagnostic passe en ligne et nomme l'interrupteur en panne |
+| Examiner `station/systems/reactor_triage.py` avec Copilot | Le diagnostic fonctionnel indique l’interrupteur à actionner |
 | Actionner le bon interrupteur du réacteur | La porte d'alimentation s'ouvre et Malik est secouru |
 | Réparer les chapitres 2 à 5 (amarrage, propulseurs, navigation, sauvetage) | La porte de chaque salle s'ouvre et un autre membre d'équipage est secouru |
 | Réparer la console d'évacuation (chapitre 6) | La porte de la navette s'ouvre quand tous les systèmes sont en ligne et que l'évacuation est enregistrée |

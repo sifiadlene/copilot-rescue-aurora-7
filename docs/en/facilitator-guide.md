@@ -6,7 +6,7 @@
 
 - Ask participants to complete the setup in the [README](../../README.md) beforehand and confirm that `python run.py` shows the game.
 - Confirm everyone has a working GitHub Copilot licence and is signed in to their editor.
-- Run `python -m lab status` on your own machine: all six systems (`reactor_triage` to `evacuation_console`) should be **OFFLINE** at the start.
+- Run `python -m lab status` on your own machine: `reactor_triage` should be **ONLINE** at the start, and the other five systems should be **OFFLINE**.
 
 ## Suggested agenda
 
