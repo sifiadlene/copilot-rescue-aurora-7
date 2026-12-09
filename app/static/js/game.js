@@ -1,6 +1,13 @@
 import { TILE, createBody, stepBody, consumeSteps } from "./engine/physics.js";
 import { parseLevel, createWorld } from "./engine/level.js";
-import { useSwitch, touching, respawnPoint } from "./engine/rules.js";
+import {
+  useSwitch,
+  touching,
+  respawnPoint,
+  activeMission,
+  canOpenDoor,
+  acknowledges,
+} from "./engine/rules.js";
 import { loadLanguage, t, currentLanguage, LANGUAGES } from "./i18n.js";
 
 const DT = 1 / 60;
@@ -23,7 +30,9 @@ const state = {
   checkpoint: null,
   openDoors: new Set(),
   rescued: new Set(),
-  reactor: null,
+  missions: [],
+  statuses: {},
+  busy: false,
   paused: false,
   keys: new Set(),
   jumpQueued: false,
@@ -35,29 +44,67 @@ const state = {
 let world = createWorld(level, state.openDoors);
 
 // ---------- server ----------
+// Errors carry `uncertain` when the server may have applied the request anyway
+// (network failure or 5xx), so callers can reconcile by reading progress.
 async function api(path, options = {}) {
-  const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
+  let res;
+  try {
+    res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
+  } catch (err) {
+    throw Object.assign(new Error(err.message), { uncertain: true });
+  }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.messages?.join(" ") || body.error || res.statusText);
+  if (!res.ok) {
+    const err = new Error(body.messages?.join(" ") || body.error || res.statusText);
+    throw Object.assign(err, { status: res.status, uncertain: res.status >= 500 });
+  }
   return body;
 }
 
-async function save(partial) {
-  try {
-    await api("/api/progress", { method: "PUT", body: JSON.stringify(partial) });
-  } catch (err) {
-    say("msg.saveFailed", { error: err.message });
-  }
+// Writes run one at a time. Rescue/door snapshots are built when the write
+// starts, so they always carry the latest local facts (including rescues
+// whose earlier write failed) and never send an older list after a newer one.
+let saveChain = Promise.resolve();
+function enqueueSave(build) {
+  const run = saveChain.then(() => api("/api/progress", { method: "PUT", body: JSON.stringify(build()) }));
+  saveChain = run.catch(() => {});
+  return run;
 }
 
-async function checkReactor() {
+const snapshot = () => ({ rescued: [...state.rescued], openedDoors: [...state.openDoors] });
+
+function save(partial) {
+  return enqueueSave(() => partial).catch((err) => say("msg.saveFailed", { error: err.message }));
+}
+
+function saveSnapshot() {
+  return enqueueSave(snapshot).catch((err) => say("msg.saveFailed", { error: err.message }));
+}
+
+const statusRequests = {};
+async function checkSystem(system) {
+  const ticket = (statusRequests[system] = (statusRequests[system] ?? 0) + 1);
+  let status;
   try {
-    state.reactor = await api("/api/systems/reactor_triage/status");
+    status = await api(`/api/systems/${encodeURIComponent(system)}/status`);
   } catch (err) {
-    state.reactor = { online: false, error: err.message };
+    status = { system, online: false, error: err.message };
   }
-  renderStatus();
-  return state.reactor;
+  // Ignore a response if a newer check for the same system was started.
+  if (ticket === statusRequests[system]) {
+    state.statuses[system] = status;
+    renderStatus();
+  }
+  return status;
+}
+
+const missionSystems = () => state.missions.filter((m) => m.system).map((m) => m.system);
+
+function toolbarSystem() {
+  const mission = activeMission(state.missions, state.rescued, state.openDoors);
+  if (mission?.system) return mission.system;
+  if (mission) return "reactor_triage"; // tutorial preview
+  return missionSystems().at(-1) ?? "reactor_triage";
 }
 
 // ---------- messages & panel ----------
@@ -70,9 +117,9 @@ function say(key, vars) {
 }
 
 function currentMission() {
-  if (!state.rescued.has("crew-ines")) return "0";
-  if (!state.rescued.has("crew-malik")) return "1";
-  return "done";
+  if (!state.missions.length) return "0";
+  const mission = activeMission(state.missions, state.rescued, state.openDoors);
+  return mission ? String(mission.id) : "done";
 }
 
 function list(el, items) {
@@ -101,19 +148,23 @@ function renderPanel() {
     document.getElementById("mission-check").textContent = t(`mission.${id}.check`);
     document.getElementById("mission-solution").textContent = t(`mission.${id}.solution`);
   }
-  document.getElementById("rescued-count").textContent = `${state.rescued.size} / ${level.crew.length}`;
+  const saved = level.crew.filter((c) => state.rescued.has(c.id)).length;
+  document.getElementById("rescued-count").textContent = `${saved} / ${level.crew.length}`;
   renderStatus();
 }
 
 function renderStatus() {
   const el = document.getElementById("system-status");
-  if (!state.reactor) {
-    el.textContent = t("ui.statusUnknown");
+  const system = toolbarSystem();
+  const status = state.statuses[system];
+  if (!status) {
+    el.textContent = `${system}: ${t("ui.statusUnknown")}`;
     el.dataset.state = "unknown";
   } else {
-    el.textContent = `reactor_triage: ${t(state.reactor.online ? "ui.statusOnline" : "ui.statusOffline")}`;
-    el.dataset.state = state.reactor.online ? "online" : "offline";
+    el.textContent = `${system}: ${t(status.online ? "ui.statusOnline" : "ui.statusOffline")}`;
+    el.dataset.state = status.online ? "online" : "offline";
   }
+  el.dataset.system = system;
 }
 
 // ---------- simulation ----------
@@ -149,8 +200,9 @@ function update() {
   const crew = touching(p, level.crew.filter((c) => !state.rescued.has(c.id)));
   if (crew) {
     state.rescued.add(crew.id);
-    save({ rescued: [...state.rescued] });
-    say(state.rescued.size === level.crew.length ? "msg.allRescued" : "msg.rescued");
+    saveSnapshot();
+    const all = level.crew.every((c) => state.rescued.has(c.id));
+    say(all ? "msg.allRescued" : "msg.rescued");
     renderPanel();
   }
 
@@ -160,24 +212,113 @@ function update() {
   }
 }
 
+function openDoor(id) {
+  if (state.openDoors.has(id)) return;
+  state.openDoors.add(id);
+  world = createWorld(level, state.openDoors);
+  saveSnapshot();
+}
+
+// One interaction at a time: a second E press while a check or the final
+// save is in flight is ignored instead of starting a parallel attempt.
 async function interact() {
+  if (state.busy) {
+    say("msg.busy");
+    return;
+  }
+  state.busy = true;
+  try {
+    await runInteraction();
+  } finally {
+    state.busy = false;
+  }
+}
+
+function sayOutcome(outcome) {
+  const vars = { ...outcome.vars };
+  if (vars.mission !== undefined) vars.mission = t(`mission.${vars.mission}.title`);
+  say(outcome.message, vars);
+}
+
+async function runInteraction() {
   const p = state.player;
-  if (level.terminal && touching(p, [level.terminal], 8)) {
-    const status = await checkReactor();
+  const terminal = touching(p, level.terminals, 8);
+  if (terminal) return useTerminal(terminal);
+  const sw = touching(p, level.switches, 8);
+  if (!sw) return;
+  const status = sw.kind === "reactor" ? await checkSystem("reactor_triage") : null;
+  const outcome = useSwitch(sw, status);
+  say(outcome.message, outcome.vars);
+  if (outcome.open) openDoor(outcome.open);
+}
+
+async function useTerminal(terminal) {
+  if (terminal.system === "reactor_triage") {
+    const status = await checkSystem("reactor_triage");
     if (status.online) say("msg.terminalOnline", { name: status.details.restore_switch });
     else say("msg.terminalOffline", { error: status.details?.reason || status.error });
     return;
   }
-  const sw = touching(p, level.switches, 8);
-  if (!sw) return;
-  const status = sw.kind === "reactor" ? await checkReactor() : null;
-  const outcome = useSwitch(sw, status);
-  say(outcome.message, outcome.vars);
-  if (outcome.open && !state.openDoors.has(outcome.open)) {
-    state.openDoors.add(outcome.open);
-    world = createWorld(level, state.openDoors);
-    save({ openedDoors: [...state.openDoors] });
+  const mission = state.missions.find((m) => m.system === terminal.system);
+  const door = mission?.doors?.[0];
+  if (!door) return say("msg.unknownDevice");
+  if (state.openDoors.has(door)) return say("msg.doorAlreadyOpen");
+  if (mission.completion === "evacuation") return evacuate(door);
+
+  // Check prerequisites before calling Python so out-of-order presses stay cheap.
+  const early = canOpenDoor(door, state.missions, state.rescued, state.openDoors, { [terminal.system]: { online: true } });
+  if (!early.open) return sayOutcome(early);
+  const status = await checkSystem(terminal.system);
+  const outcome = canOpenDoor(door, state.missions, state.rescued, state.openDoors, { [terminal.system]: status });
+  if (!outcome.open) {
+    say("msg.systemOffline", { system: terminal.system, error: status.details?.reason || status.error || "" });
+    return;
   }
+  sayOutcome(outcome);
+  openDoor(door);
+  renderPanel();
+}
+
+// Final exit: fresh checks of every system, then one PUT with the complete
+// rescue/door snapshot. The exit opens only when the server acknowledges it.
+async function evacuate(door) {
+  const prereq = canOpenDoor(door, state.missions, state.rescued, state.openDoors, Object.fromEntries(missionSystems().map((s) => [s, { online: true }])));
+  if (!prereq.open) return sayOutcome(prereq);
+
+  say("msg.evacChecking");
+  await saveChain;
+  const fresh = {};
+  for (const [i, status] of (await Promise.all(missionSystems().map(checkSystem))).entries()) {
+    fresh[missionSystems()[i]] = status;
+  }
+  const outcome = canOpenDoor(door, state.missions, state.rescued, state.openDoors, fresh);
+  sayOutcome(outcome);
+  if (!outcome.open) return;
+
+  const facts = { rescued: [...state.rescued], openedDoors: [...new Set([...state.openDoors, door])] };
+  let saved = null;
+  let failure = "";
+  try {
+    saved = await enqueueSave(() => facts);
+  } catch (err) {
+    failure = err.message;
+    if (err.uncertain) {
+      // The write may have landed; read progress back instead of guessing.
+      try {
+        saved = await api("/api/progress");
+      } catch (readErr) {
+        failure = readErr.message;
+      }
+    }
+  }
+  if (!acknowledges(saved, facts.rescued, facts.openedDoors)) {
+    say("msg.evacSaveFailed", { error: failure || t("msg.notAcknowledged") });
+    return;
+  }
+  state.openDoors.add(door);
+  world = createWorld(level, state.openDoors);
+  say("msg.evacSuccess");
+  renderPanel();
 }
 
 // ---------- rendering ----------
@@ -245,20 +386,32 @@ function render() {
     ctx.fillRect(c.x + 17, c.y + 4, 11, 8);
   }
 
-  if (level.terminal) {
-    const tm = level.terminal;
-    const color = !state.reactor ? COLORS.ice : state.reactor.online ? COLORS.oxygen : COLORS.coral;
+  ctx.font = "10px ui-monospace, monospace";
+  for (const tm of level.terminals) {
+    const status = state.statuses[tm.system];
+    const color = !status ? COLORS.ice : status.online ? COLORS.oxygen : COLORS.coral;
     ctx.fillStyle = COLORS.panel;
     ctx.fillRect(tm.x + 2, tm.y + 6, TILE - 4, TILE - 6);
     ctx.fillStyle = color;
     ctx.fillRect(tm.x + 6, tm.y + 10, TILE - 12, 10);
+    ctx.fillText(t(`ui.terminal.${tm.system}`), tm.x - 4, tm.y);
+  }
+
+  if (level.shuttle) {
+    const sh = level.shuttle;
+    ctx.fillStyle = COLORS.ice;
+    ctx.fillRect(sh.x - 8, sh.y + 8, TILE + 16, TILE - 8);
+    ctx.fillStyle = COLORS.oxygen;
+    ctx.fillRect(sh.x, sh.y + 12, 10, 6);
+    ctx.fillRect(sh.x + 14, sh.y + 12, 10, 6);
     ctx.font = "10px ui-monospace, monospace";
-    ctx.fillText("DIAG", tm.x + 4, tm.y);
+    ctx.fillText(t("ui.shuttle"), sh.x - 8, sh.y);
   }
 
   ctx.font = "9px ui-monospace, monospace";
+  const reactor = state.statuses.reactor_triage;
   for (const s of level.switches) {
-    const on = s.kind === "airlock" ? state.openDoors.has("airlock-door") : state.openDoors.has("power-door") && state.reactor?.details?.restore_switch === s.id;
+    const on = s.kind === "airlock" ? state.openDoors.has("airlock-door") : state.openDoors.has("power-door") && reactor?.details?.restore_switch === s.id;
     ctx.fillStyle = COLORS.ice;
     ctx.fillRect(s.x + 8, s.y + 12, 16, 20);
     ctx.fillStyle = on ? COLORS.oxygen : COLORS.amber;
@@ -343,7 +496,16 @@ window.addEventListener("blur", () => state.keys.clear());
 
 document.getElementById("pause-btn").addEventListener("click", () => setPaused(!state.paused));
 document.getElementById("restart-btn").addEventListener("click", backToCheckpoint);
-document.getElementById("check-btn").addEventListener("click", checkReactor);
+const checkBtn = document.getElementById("check-btn");
+checkBtn.addEventListener("click", async () => {
+  if (checkBtn.disabled) return;
+  checkBtn.disabled = true;
+  try {
+    await checkSystem(toolbarSystem());
+  } finally {
+    checkBtn.disabled = false;
+  }
+});
 document.getElementById("reset-btn").addEventListener("click", async () => {
   if (!window.confirm(t("ui.resetConfirm"))) return;
   await api("/api/progress", { method: "DELETE" });
@@ -368,6 +530,11 @@ async function start() {
   }
   const lang = await loadLanguage(LANGUAGES.includes(progress.language) ? progress.language : "en");
   langSelect.value = lang;
+  try {
+    state.missions = (await api("/api/missions")).missions ?? [];
+  } catch {
+    say("msg.loadFailed");
+  }
   progress.rescued.forEach((id) => state.rescued.add(id));
   progress.openedDoors.forEach((id) => state.openDoors.add(id));
   world = createWorld(level, state.openDoors);
@@ -377,7 +544,8 @@ async function start() {
   }
   setPaused(false);
   renderPanel();
-  checkReactor();
+  checkSystem(toolbarSystem());
+  if (toolbarSystem() !== "reactor_triage") checkSystem("reactor_triage");
   requestAnimationFrame(frame);
 }
 
