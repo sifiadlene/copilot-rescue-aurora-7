@@ -1,0 +1,23 @@
+{
+  "description": "Docking bay scenario: an offline dock, a dock too small for most ships, two ships competing for one dock, an exact fit, and a ship left waiting. Expected answer worked out by hand from the contract.",
+  "ships": [
+    {"id": "SHIP-delta", "size": 4},
+    {"id": "SHIP-bravo", "size": 3},
+    {"id": "SHIP-charlie", "size": 2},
+    {"id": "SHIP-alpha", "size": 3}
+  ],
+  "docks": [
+    {"id": "DOCK-3", "capacity": 4, "online": true},
+    {"id": "DOCK-1", "capacity": 2, "online": true},
+    {"id": "DOCK-4", "capacity": 3, "online": true},
+    {"id": "DOCK-2", "capacity": 8, "online": false}
+  ],
+  "expected": {
+    "assignments": [
+      {"ship": "SHIP-alpha", "dock": "DOCK-3"},
+      {"ship": "SHIP-bravo", "dock": "DOCK-4"},
+      {"ship": "SHIP-charlie", "dock": "DOCK-1"}
+    ],
+    "waiting": ["SHIP-delta"]
+  }
+}

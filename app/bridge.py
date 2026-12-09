@@ -60,6 +60,36 @@ def _reactor_check(result: Any) -> tuple[bool, Any]:
     return True, {"restore_switch": result["restore_switch"]}
 
 
+def _fixture(name: str) -> dict:
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+def _fixture_scenario(name: str, *arg_keys: str) -> Callable[[], tuple[tuple, dict]]:
+    """Pass the fixture's ``arg_keys`` values, in order, as positional arguments."""
+
+    def scenario() -> tuple[tuple, dict]:
+        data = _fixture(name)
+        return tuple(data[key] for key in arg_keys), {}
+
+    return scenario
+
+
+def _fixture_check(name: str, label: str, details: Callable[[dict], Any]) -> Callable[[Any], tuple[bool, Any]]:
+    """Compare with the fixture's independently written ``expected`` answer."""
+
+    def check(result: Any) -> tuple[bool, Any]:
+        expected = _fixture(name)["expected"]
+        if not isinstance(result, dict):
+            return False, {"reason": f"{label} must return a dict."}
+        if not same(result, expected):
+            keys = set(expected) | set(result)
+            mismatch = sorted(k for k in keys if k not in expected or k not in result or not same(result[k], expected[k]))
+            return False, {"reason": f"{label} does not match the station scenario.", "mismatch": mismatch}
+        return True, details(expected)
+
+    return check
+
+
 SYSTEMS: dict[str, System] = {
     "reactor_triage": System(
         name="reactor_triage",
@@ -67,6 +97,18 @@ SYSTEMS: dict[str, System] = {
         function="triage",
         scenario=_reactor_scenario,
         check=_reactor_check,
+    ),
+    "docking_control": System(
+        name="docking_control",
+        module="docking_control.py",
+        function="assign_docks",
+        scenario=_fixture_scenario("docking.json", "ships", "docks"),
+        check=_fixture_check(
+            "docking.json",
+            "assign_docks()",
+            lambda e: {"docked": len(e["assignments"]), "waiting": len(e["waiting"])},
+        ),
+        files=("docking_policy.py",),
     ),
 }
 

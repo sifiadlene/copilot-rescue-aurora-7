@@ -45,6 +45,21 @@ def test_reference_reactor_is_online_and_names_switch(make_client):
     assert data["details"]["restore_switch"] == "coolant-pump-b"
 
 
+MANIFEST = json.loads((ROOT / "missions" / "manifest.json").read_text(encoding="utf-8"))
+REGISTERED = [m for m in MANIFEST["missions"] if m.get("system")]
+
+
+@pytest.mark.parametrize("mission", REGISTERED, ids=lambda m: m["system"])
+def test_registered_system_is_offline_on_starter_and_online_on_reference(make_client, mission):
+    system = bridge.SYSTEMS[mission["system"]]
+    assert [system.module, *system.files] == mission["files"]
+    url = f"/api/systems/{mission['system']}/status"
+    starter = make_client(ROOT / "station" / "systems").get(url).get_json()
+    assert starter["online"] is False and starter["error"], starter
+    reference = make_client(ROOT / "solutions").get(url).get_json()
+    assert reference["online"] is True, reference
+
+
 def test_broken_learner_module_reports_offline(make_client, tmp_path):
     systems = tmp_path / "systems"
     systems.mkdir()

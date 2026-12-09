@@ -19,10 +19,20 @@
       "crew": "crew-malik",
       "completion": "rescue",
       "test": "missions/01-reactor-diagnostics"
+    },
+    {
+      "id": 2,
+      "slug": "02-docking-control",
+      "kind": "core",
+      "system": "docking_control",
+      "files": ["docking_control.py", "docking_policy.py"],
+      "doors": ["docking-door"],
+      "crew": "crew-02",
+      "completion": "rescue",
+      "test": "missions/02-docking-control"
     }
   ],
   "comingNext": [
-    "02-docking-control",
     "03-thruster-controls",
     "04-navigation-archive",
     "05-rescue-coordination",

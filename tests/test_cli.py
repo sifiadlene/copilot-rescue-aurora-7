@@ -51,8 +51,12 @@ def test_manifest_systems_have_starter_and_solution():
 def test_status_reports_offline_reason_and_online_switch(monkeypatch, capsys):
     monkeypatch.setenv("LAB_SYSTEMS_DIR", str(ROOT / "station" / "systems"))
     main(["status"])
-    assert capsys.readouterr().out.startswith("OFFLINE reactor_triage Diagnostics do not match")
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].startswith("OFFLINE reactor_triage Diagnostics do not match")
+    assert all(line.startswith("OFFLINE ") for line in lines)
 
     monkeypatch.setenv("LAB_SYSTEMS_DIR", str(ROOT / "solutions"))
     main(["status"])
-    assert capsys.readouterr().out.strip() == "ONLINE  reactor_triage restore_switch=coolant-pump-b"
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "ONLINE  reactor_triage restore_switch=coolant-pump-b"
+    assert lines[1] == "ONLINE  docking_control docked=3, waiting=1"
