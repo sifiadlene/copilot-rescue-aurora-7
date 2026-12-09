@@ -70,6 +70,16 @@
   "mission.2.expected": "Le contrôle d’amarrage passe EN LIGNE : trois vaisseaux amarrés, un en attente. La porte d’amarrage s’ouvre.",
   "mission.2.check": "python -m pytest missions/02-docking-control",
   "mission.2.solution": "Comparez avec solutions/docking_control.py et solutions/docking_policy.py, ou demandez à votre animateur d’exécuter : python -m lab skip-to 3",
+  "mission.3.title": "Chapitre 3 · Commandes des propulseurs",
+  "mission.3.story": "La station dérive. La porte des propulseurs ne s’ouvre que pour un plan de poussée qui atteint le cap exact avec le moins de carburant, et le planificateur actuel n’essaie jamais qu’un seul propulseur.",
+  "mission.3.objective": "Lancez le fichier de requête plan-thrusters, révisez et approuvez le plan de Copilot, puis n’acceptez que les changements que vous comprenez pour que les commandes des propulseurs passent EN LIGNE.",
+  "mission.3.features": ["Planifier avant de modifier : approuver une approche d’abord", "Fichiers de requête réutilisables (.github/prompts/*.prompt.md)", "Réviser un diff proposé avant de l’accepter"],
+  "mission.3.files": ["station/systems/thruster_controls.py", ".github/prompts/plan-thrusters.prompt.md", "fixtures/thrusters.json", "missions/03-thruster-controls/tests/test_thruster_controls.py"],
+  "mission.3.prompts": ["/plan-thrusters (ou collez le texte du fichier de requête dans le clavardage)", "Pourquoi choisir gloutonnement le propulseur le moins cher n’est-il pas toujours optimal ici?", "Explique comment ton plan départage les égalités de carburant.", "approuvé"],
+  "mission.3.hints": ["Quatre propulseurs avec au plus six impulsions chacun donnent au plus 7×7×7×7 = 2401 combinaisons : assez peu pour toutes les essayer.", "Si vous parcourez les combinaisons en ordre lexicographique et ne gardez que les plans strictement moins chers, les égalités se règlent d’elles-mêmes.", "La cible 0 est atteinte sans aucune impulsion."],
+  "mission.3.expected": "Les commandes des propulseurs passent EN LIGNE : cible 21 atteinte avec 15 unités de carburant. La porte des propulseurs s’ouvre.",
+  "mission.3.check": "python -m pytest missions/03-thruster-controls",
+  "mission.3.solution": "Comparez avec solutions/thruster_controls.py, ou demandez à votre animateur d’exécuter : python -m lab skip-to 4",
 
   "mission.done.title": "Secteur dégagé",
   "mission.done.story": "Inès et Malik sont en sécurité. Prochains chapitres : Contrôle d'amarrage, Commandes des propulseurs, Archives de navigation, Coordination du sauvetage, Console d'évacuation."

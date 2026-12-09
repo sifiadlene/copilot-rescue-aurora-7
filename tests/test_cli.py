@@ -60,3 +60,4 @@ def test_status_reports_offline_reason_and_online_switch(monkeypatch, capsys):
     lines = capsys.readouterr().out.splitlines()
     assert lines[0] == "ONLINE  reactor_triage restore_switch=coolant-pump-b"
     assert lines[1] == "ONLINE  docking_control docked=3, waiting=1"
+    assert lines[2] == "ONLINE  thruster_controls fuel=15, achieved=21"

@@ -79,7 +79,7 @@ If you prefer not to play, follow the [text-only route](docs/en/text-route.md): 
 | 0 | [Tutorial · Airlock](docs/en/00-tutorial.md) | Chat about a codebase, `/explain`, slash commands | ✅ Available |
 | 1 | [Reactor diagnostics](docs/en/01-reactor-diagnostics.md) | Inline completions, alternatives, `/fix`, `/tests`, out-of-scope questions | ✅ Available |
 | 2 | [Docking control](docs/en/02-docking-control.md) | Agent mode, multi-file edits, custom instructions | 🔜 Coming next |
-| 3 | Thruster controls | Plan mode, prompt files, reviewing changes | 🔜 Coming next |
+| 3 | [Thruster controls](docs/en/03-thruster-controls.md) | Plan mode, prompt files, reviewing changes | 🔜 Coming next |
 | 4 | Navigation archive | MCP servers, Copilot code review | 🔜 Coming next |
 | 5 | Rescue coordination | Copilot cloud agent from an issue | 🔜 Coming next |
 | 6 | Evacuation console | Copilot CLI | 🔜 Coming next |
