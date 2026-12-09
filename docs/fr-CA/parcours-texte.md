@@ -41,7 +41,7 @@ Ouvrez le dépôt dans votre éditeur, ouvrez Copilot Chat et lancez les requêt
   ```
 
 - **Résultat attendu :** les tests réussissent et `python -m lab status` affiche `ONLINE  docking_control docked=3, waiting=1`.
-- **Récupération :** annulez avec `git checkout -- station/systems/docking_control.py`, comparez avec `solutions/`, ou demandez à l'animateur de lancer `python -m lab skip-to 3` (vos fichiers sont d'abord sauvegardés).
+- **Récupération :** annulez avec `git checkout -- station/systems/docking_control.py station/systems/docking_policy.py`, comparez avec `solutions/`, ou demandez à l'animateur de lancer `python -m lab skip-to 3` (vos fichiers sont d'abord sauvegardés).
 
 ## Chapitre 3
 

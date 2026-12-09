@@ -34,7 +34,6 @@ Chapters 4 to 6 offer optional routes that depend on accounts, policies and netw
 - [ ] If any item fails, plan to use route B for that chapter. Route B covers the same contract and self-check with no account, network or install.
 
 ## How the lab works
-## How the lab works
 
 - The game (`app/static/js`) asks the Flask server for `/api/systems/<name>/status`.
 - The bridge (`app/bridge.py`) loads the learner's module from `station/systems/`, runs it against `fixtures/` with a time limit, and compares the result with the expected answer.

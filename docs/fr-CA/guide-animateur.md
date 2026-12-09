@@ -34,7 +34,6 @@ Les chapitres 4 à 6 proposent des voies facultatives qui dépendent de comptes,
 - [ ] Si un élément échoue, prévoyez la voie B pour ce chapitre. La voie B couvre le même contrat et la même autovérification, sans compte, réseau ni installation.
 
 ## Fonctionnement du laboratoire
-## Fonctionnement du laboratoire
 
 - Le jeu (`app/static/js`) interroge le serveur Flask à l'adresse `/api/systems/<nom>/status`.
 - Le pont (`app/bridge.py`) charge le module du participant depuis `station/systems/`, l'exécute sur les données de `fixtures/` avec une limite de temps et compare le résultat à la réponse attendue.

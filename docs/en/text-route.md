@@ -41,7 +41,7 @@ Open the repository in your editor, open Copilot Chat, and run the prompts from 
   ```
 
 - **Expected:** the tests pass and `python -m lab status` shows `ONLINE  docking_control docked=3, waiting=1`.
-- **Recover:** undo with `git checkout -- station/systems/docking_control.py`, compare with `solutions/`, or ask your facilitator to run `python -m lab skip-to 3` (your files are backed up first).
+- **Recover:** undo with `git checkout -- station/systems/docking_control.py station/systems/docking_policy.py`, compare with `solutions/`, or ask your facilitator to run `python -m lab skip-to 3` (your files are backed up first).
 
 ## Chapter 3
 
