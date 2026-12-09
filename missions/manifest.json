@@ -52,10 +52,20 @@
       "crew": "crew-04",
       "completion": "rescue",
       "test": "missions/04-navigation-archive"
+    },
+    {
+      "id": 5,
+      "slug": "05-rescue-coordination",
+      "kind": "core",
+      "system": "rescue_coordination",
+      "files": ["rescue_coordination.py"],
+      "doors": ["rescue-door"],
+      "crew": "crew-05",
+      "completion": "rescue",
+      "test": "missions/05-rescue-coordination"
     }
   ],
   "comingNext": [
-    "05-rescue-coordination",
     "06-evacuation-console"
   ]
 }

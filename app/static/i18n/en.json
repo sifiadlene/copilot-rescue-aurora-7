@@ -90,6 +90,16 @@
   "mission.4.expected": "Navigation turns ONLINE: hangar -> galley -> bridge, cost 6. The navigation door opens.",
   "mission.4.check": "python -m pytest missions/04-navigation-archive",
   "mission.4.solution": "Compare with solutions/navigation_archive.py, or ask your facilitator to run: python -m lab skip-to 5",
+  "mission.5.title": "Chapter 5 · Rescue coordination",
+  "mission.5.story": "Escape pods are launching half empty while crew wait at full ones. The rescue coordinator ignores priorities, seat counts and pod order.",
+  "mission.5.objective": "Delegate the repair to Copilot with the rescue-coordination issue brief (cloud agent from an issue, or the same brief in local agent mode), review the result, rerun the checks, and bring rescue coordination ONLINE.",
+  "mission.5.features": ["Copilot cloud agent from an issue (optional, with authorization)", "A bounded issue brief: contract, scope and done criteria", "The same brief in local agent mode when cloud access is unavailable"],
+  "mission.5.files": ["station/systems/rescue_coordination.py", ".github/ISSUE_TEMPLATE/rescue-coordination.md", "fixtures/rescue.json", "missions/05-rescue-coordination/tests/test_rescue_coordination.py"],
+  "mission.5.prompts": ["Create an issue in my fork from the rescue-coordination template and assign it to Copilot.", "Implement the brief in .github/ISSUE_TEMPLATE/rescue-coordination.md. Edit only station/systems/rescue_coordination.py.", "Which lines of the diff implement the priority tie-break?", "git fetch origin && git switch <copilot-branch>"],
+  "mission.5.hints": ["Sort crew with key (-priority, id) to get descending priority then ascending ID.", "Keep your own dict of remaining seats per pod; never decrease the caller's seat counts.", "A pull request on GitHub does not change your local files: fetch and switch to its branch before you play."],
+  "mission.5.expected": "Rescue coordination turns ONLINE: 3 crew assigned, 2 unassigned. The rescue door opens.",
+  "mission.5.check": "python -m pytest missions/05-rescue-coordination",
+  "mission.5.solution": "Compare with solutions/rescue_coordination.py, or ask your facilitator to run: python -m lab skip-to 6",
 
   "mission.done.title": "Sector clear",
   "mission.done.story": "Inès and Malik are safe. Next chapters: Docking control, Thruster controls, Navigation archive, Rescue coordination, Evacuation console."

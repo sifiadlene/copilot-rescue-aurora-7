@@ -1,0 +1,24 @@
+{
+  "description": "Rescue scenario: five crew, four pods, three usable seats. C-02 and C-07 tie on priority 5, so C-02 goes first. P-bravo is offline and P-charlie has no seats; P-alpha fills up before P-delta is used, and the two lowest priorities stay unassigned.",
+  "crew": [
+    {"id": "C-07", "priority": 5},
+    {"id": "C-02", "priority": 5},
+    {"id": "C-11", "priority": 9, "role": "pilot"},
+    {"id": "C-01", "priority": 1},
+    {"id": "C-05", "priority": 3}
+  ],
+  "pods": [
+    {"id": "P-delta", "seats": 1, "online": true},
+    {"id": "P-bravo", "seats": 3, "online": false},
+    {"id": "P-charlie", "seats": 0, "online": true},
+    {"id": "P-alpha", "seats": 2, "online": true}
+  ],
+  "expected": {
+    "assignments": [
+      {"crew": "C-11", "pod": "P-alpha"},
+      {"crew": "C-02", "pod": "P-alpha"},
+      {"crew": "C-07", "pod": "P-delta"}
+    ],
+    "unassigned": ["C-05", "C-01"]
+  }
+}

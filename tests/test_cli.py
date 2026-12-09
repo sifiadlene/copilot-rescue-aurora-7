@@ -62,3 +62,4 @@ def test_status_reports_offline_reason_and_online_switch(monkeypatch, capsys):
     assert lines[1] == "ONLINE  docking_control docked=3, waiting=1"
     assert lines[2] == "ONLINE  thruster_controls fuel=15, achieved=21"
     assert lines[3] == "ONLINE  navigation_archive route=hangar -> galley -> bridge, cost=6"
+    assert lines[4] == "ONLINE  rescue_coordination assigned=3, unassigned=2"

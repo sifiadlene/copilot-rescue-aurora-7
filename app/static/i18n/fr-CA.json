@@ -90,6 +90,16 @@
   "mission.4.expected": "La navigation passe EN LIGNE : hangar -> galley -> bridge, coût 6. La porte de navigation s’ouvre.",
   "mission.4.check": "python -m pytest missions/04-navigation-archive",
   "mission.4.solution": "Comparez avec solutions/navigation_archive.py, ou demandez à votre animateur d’exécuter : python -m lab skip-to 5",
+  "mission.5.title": "Chapitre 5 · Coordination du sauvetage",
+  "mission.5.story": "Des capsules de sauvetage partent à moitié vides pendant que l’équipage attend devant des capsules pleines. Le coordonnateur ignore les priorités, le nombre de places et l’ordre des capsules.",
+  "mission.5.objective": "Déléguez la réparation à Copilot avec le gabarit de ticket rescue-coordination (agent infonuagique à partir d’un ticket, ou la même consigne en mode agent local), révisez le résultat, relancez les vérifications et faites passer la coordination du sauvetage EN LIGNE.",
+  "mission.5.features": ["Agent infonuagique Copilot à partir d’un ticket (facultatif, avec autorisation)", "Une consigne de ticket bornée : contrat, portée et critères de fin", "La même consigne en mode agent local quand l’accès infonuagique n’est pas offert"],
+  "mission.5.files": ["station/systems/rescue_coordination.py", ".github/ISSUE_TEMPLATE/rescue-coordination.md", "fixtures/rescue.json", "missions/05-rescue-coordination/tests/test_rescue_coordination.py"],
+  "mission.5.prompts": ["Crée un ticket dans ma bifurcation à partir du gabarit rescue-coordination et assigne-le à Copilot.", "Implémente la consigne de .github/ISSUE_TEMPLATE/rescue-coordination.md. Modifie seulement station/systems/rescue_coordination.py.", "Quelles lignes du diff appliquent le départage des priorités?", "git fetch origin && git switch <branche-de-copilot>"],
+  "mission.5.hints": ["Triez l’équipage avec la clé (-priority, id) pour obtenir la priorité décroissante puis l’ID croissant.", "Gardez votre propre dictionnaire des places restantes par capsule; ne diminuez jamais les places reçues en entrée.", "Une demande de tirage sur GitHub ne change pas vos fichiers locaux : récupérez sa branche et basculez-y avant de jouer."],
+  "mission.5.expected": "La coordination du sauvetage passe EN LIGNE : 3 membres affectés, 2 non affectés. La porte de sauvetage s’ouvre.",
+  "mission.5.check": "python -m pytest missions/05-rescue-coordination",
+  "mission.5.solution": "Comparez avec solutions/rescue_coordination.py, ou demandez à votre animateur d’exécuter : python -m lab skip-to 6",
 
   "mission.done.title": "Secteur dégagé",
   "mission.done.story": "Inès et Malik sont en sécurité. Prochains chapitres : Contrôle d'amarrage, Commandes des propulseurs, Archives de navigation, Coordination du sauvetage, Console d'évacuation."
