@@ -3,6 +3,7 @@ import shutil
 from pathlib import Path
 
 from lab.cli import main, skip_to
+from station.loader import check_basename
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -35,9 +36,15 @@ def test_skip_to_current_chapter_changes_nothing(tmp_path):
 def test_manifest_systems_have_starter_and_solution():
     manifest = json.loads((ROOT / "missions" / "manifest.json").read_text(encoding="utf-8"))
     for mission in manifest["missions"]:
+        assert mission.get("completion", "rescue") in ("rescue", "evacuation")
+        assert mission["slug"] not in manifest.get("comingNext", [])
         if mission["system"]:
-            assert (ROOT / "station" / "systems" / f"{mission['system']}.py").is_file()
-            assert (ROOT / "solutions" / f"{mission['system']}.py").is_file()
+            files = mission.get("files") or [f"{mission['system']}.py"]
+            assert f"{mission['system']}.py" in files
+            for name in files:
+                assert check_basename(name) == name
+                assert (ROOT / "station" / "systems" / name).is_file()
+                assert (ROOT / "solutions" / name).is_file()
             assert (ROOT / mission["test"]).is_dir()
 
 
