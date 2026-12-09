@@ -111,7 +111,7 @@ docs/en, docs/fr-CA Learner and facilitator guides
 ```bash
 python -m pytest                                          # app, bridge and CLI
 LAB_SYSTEMS_DIR=solutions python -m pytest missions       # missions against reference solutions
-node --test tests/js/                                     # physics, level and translations
+node --test "tests/js/*.test.js"                          # physics, level and translations
 npm install && npx playwright install chromium && npx playwright test   # browser end-to-end
 ```
 

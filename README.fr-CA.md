@@ -111,7 +111,7 @@ docs/en, docs/fr-CA Guides des participants et de l'animateur
 ```bash
 python -m pytest                                          # application, pont et outil en ligne de commande
 LAB_SYSTEMS_DIR=solutions python -m pytest missions       # missions avec les solutions de référence
-node --test tests/js/                                     # physique, niveau et traductions
+node --test "tests/js/*.test.js"                          # physique, niveau et traductions
 npm install && npx playwright install chromium && npx playwright test   # tests de bout en bout dans le navigateur
 ```
 
