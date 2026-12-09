@@ -70,6 +70,16 @@
   "mission.2.expected": "Docking control turns ONLINE: three ships docked, one waiting. The docking door opens.",
   "mission.2.check": "python -m pytest missions/02-docking-control",
   "mission.2.solution": "Compare with solutions/docking_control.py and solutions/docking_policy.py, or ask your facilitator to run: python -m lab skip-to 3",
+  "mission.3.title": "Chapter 3 · Thruster controls",
+  "mission.3.story": "The station is drifting. The thruster door only opens for a burn plan that reaches the exact heading with the least fuel, and the current planner only ever tries one thruster.",
+  "mission.3.objective": "Run the plan-thrusters prompt file, review and approve Copilot's plan, then accept only the changes you understand so thruster controls come ONLINE.",
+  "mission.3.features": ["Plan before you edit: approve an approach first", "Reusable prompt files (.github/prompts/*.prompt.md)", "Reviewing a proposed diff before accepting it"],
+  "mission.3.files": ["station/systems/thruster_controls.py", ".github/prompts/plan-thrusters.prompt.md", "fixtures/thrusters.json", "missions/03-thruster-controls/tests/test_thruster_controls.py"],
+  "mission.3.prompts": ["/plan-thrusters (or paste the prompt file's text into Chat)", "Why is a greedy choice of the cheapest thruster not always optimal here?", "Explain how your plan breaks fuel ties.", "approved"],
+  "mission.3.hints": ["Four thrusters with at most six pulses each give at most 7×7×7×7 = 2401 combinations: small enough to try them all.", "If you walk the combinations in lexicographic order and keep only strictly cheaper plans, ties resolve themselves.", "Target 0 is reachable with no pulses at all."],
+  "mission.3.expected": "Thruster controls turn ONLINE: target 21 reached with 15 fuel. The thruster door opens.",
+  "mission.3.check": "python -m pytest missions/03-thruster-controls",
+  "mission.3.solution": "Compare with solutions/thruster_controls.py, or ask your facilitator to run: python -m lab skip-to 4",
 
   "mission.done.title": "Sector clear",
   "mission.done.story": "Inès and Malik are safe. Next chapters: Docking control, Thruster controls, Navigation archive, Rescue coordination, Evacuation console."

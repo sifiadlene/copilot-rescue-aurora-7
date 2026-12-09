@@ -30,10 +30,20 @@
       "crew": "crew-02",
       "completion": "rescue",
       "test": "missions/02-docking-control"
+    },
+    {
+      "id": 3,
+      "slug": "03-thruster-controls",
+      "kind": "core",
+      "system": "thruster_controls",
+      "files": ["thruster_controls.py"],
+      "doors": ["thruster-door"],
+      "crew": "crew-03",
+      "completion": "rescue",
+      "test": "missions/03-thruster-controls"
     }
   ],
   "comingNext": [
-    "03-thruster-controls",
     "04-navigation-archive",
     "05-rescue-coordination",
     "06-evacuation-console"

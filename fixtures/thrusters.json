@@ -1,0 +1,19 @@
+{
+  "description": "Thruster burn scenario: reach +21 with signed thrusters. Two plans cost 15 fuel: (alpha 0, bravo 2, charlie 1, delta 2) and (1, 1, 2, 0); the lexicographically smaller count tuple wins. Expected answer worked out from the contract with an independent brute-force table.",
+  "target": 21,
+  "thrusters": [
+    {"id": "T-delta", "delta": 7, "fuel": 4, "max_pulses": 2},
+    {"id": "T-bravo", "delta": -1, "fuel": 1, "max_pulses": 3},
+    {"id": "T-charlie", "delta": 9, "fuel": 5, "max_pulses": 3},
+    {"id": "T-alpha", "delta": 4, "fuel": 4, "max_pulses": 4}
+  ],
+  "expected": {
+    "pulses": [
+      {"thruster": "T-bravo", "count": 2},
+      {"thruster": "T-charlie", "count": 1},
+      {"thruster": "T-delta", "count": 2}
+    ],
+    "fuel": 15,
+    "achieved": 21
+  }
+}

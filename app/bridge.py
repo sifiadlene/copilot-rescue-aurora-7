@@ -110,6 +110,17 @@ SYSTEMS: dict[str, System] = {
         ),
         files=("docking_policy.py",),
     ),
+    "thruster_controls": System(
+        name="thruster_controls",
+        module="thruster_controls.py",
+        function="plan_burn",
+        scenario=_fixture_scenario("thrusters.json", "target", "thrusters"),
+        check=_fixture_check(
+            "thrusters.json",
+            "plan_burn()",
+            lambda e: {"fuel": e["fuel"], "achieved": e["achieved"]},
+        ),
+    ),
 }
 
 
